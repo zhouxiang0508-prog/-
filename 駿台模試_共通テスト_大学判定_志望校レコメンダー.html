@@ -1,0 +1,2196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>駿台模試・共通テスト 大学判定＆志望校レコメンダー</title>
+
+  <!-- Web App / 添加到手机主屏幕（PWA）全屏与专属图标配置 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="駿台判定" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b1e3b" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="" />
+  <link id="dynamic-favicon" rel="icon" type="image/png" href="" />
+  <link id="dynamic-manifest" rel="manifest" href="" />
+
+  <!-- Tailwind CSS & Google Fonts (Inter + Noto Sans JP) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            sundai: {
+              900: '#0b1e3b',
+              800: '#132f5b',
+              700: '#1d4ed8',
+              50: '#eff6ff',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .tab-active {
+      background-color: #132f5b;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(19, 47, 91, 0.2);
+    }
+    .grade-badge-A { background-color: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .grade-badge-B { background-color: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+    .grade-badge-C { background-color: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .grade-badge-D { background-color: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+    .grade-badge-E { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ヘッダー -->
+  <header class="bg-gradient-to-r from-sundai-900 via-sundai-800 to-slate-900 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300 font-extrabold text-lg shadow-inner shrink-0">
+          駿
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight">駿台模試・共通テスト 大学判定＆志望校レコメンダー</h1>
+            <span id="header-data-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-200 border border-blue-400/30">
+              2026-2027年度 基準目安
+            </span>
+          </div>
+          <p class="text-xs text-slate-300">駿台全国模試（記述式偏差値）＆ 共通テストリサーチ・データネット（1,000点満点）対応</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- 远程数据同步按钮 -->
+        <button id="btn-sync-modal" onclick="toggleSyncModal()" title="网络最新数据同步设置 / オンラインデータ同期設定" class="text-xs sm:text-sm px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/30 transition font-semibold flex items-center gap-1.5">
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="label-sync-btn">データ同期</span>
+        </button>
+
+        <button id="btn-lang-toggle" onclick="toggleLanguage()" title="日本語と中国語を切り替えます / 切换日语与中文" class="text-xs sm:text-sm px-3 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-300/30 transition font-semibold flex items-center gap-1.5">
+          <span>🌐</span>
+          <span id="lang-toggle-label">中文 / 日本語</span>
+        </button>
+
+        <button id="btn-sample" onclick="loadSampleProfile()" title="サンプル受験生データに切り替えます" class="text-xs sm:text-sm px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-blue-100 border border-white/15 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span id="label-sample">サンプル切替</span>
+        </button>
+
+        <button onclick="toggleWishlistDrawer()" title="登録した志望校リストと入試日程の重複を確認します" class="relative text-xs sm:text-sm px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold shadow transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          <span id="label-wishlist">My志望校リスト</span>
+          <span id="wishlist-count-badge" class="ml-0.5 px-1.5 py-0.2 text-xs rounded-full bg-amber-400 text-slate-900 font-bold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- トースト通知エリア -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- メインコンテンツ -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+
+    <!-- 上部サマリーカード（4指標） -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-1">
+          <span id="label-stat-hensachi" class="text-xs font-semibold text-slate-500">換算 駿台偏差値</span>
+          <span id="track-indicator" class="text-xs font-bold px-2 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">理系コース</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2 flex-wrap">
+          <span id="stat-current-hensachi" class="text-2xl sm:text-3xl font-extrabold text-sundai-900">63.5</span>
+          <span id="stat-sub-metric" class="text-xs text-slate-500">共テ換算 約81.2%</span>
+        </div>
+        <p id="stat-mode-note" class="mt-1.5 text-[11px] text-slate-400">駿台全国模試（記述式）基準で算出</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-1">
+          <span id="label-stat-a" class="text-xs font-semibold text-slate-500">A判定 志望校数（80%以上）</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="stat-count-a" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">0</span>
+          <span id="label-unit-faculty" class="text-xs text-slate-500">学部・日程</span>
+        </div>
+        <p id="label-stat-a-note" class="mt-1.5 text-[11px] text-slate-400">現在偏差値がA判定ライン以上の目安</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-1">
+          <span id="label-stat-bc" class="text-xs font-semibold text-slate-500">B/C判定 狙い目校（約50〜65%）</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0"></span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="stat-count-bc" class="text-2xl sm:text-3xl font-extrabold text-sky-600">0</span>
+          <span id="label-unit-faculty-bc" class="text-xs text-slate-500">学部・日程</span>
+        </div>
+        <p id="label-stat-bc-note" class="mt-1.5 text-[11px] text-slate-400">A判定との差 -5.4以内・逆転射程圏</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+        <div class="flex items-center justify-between gap-1">
+          <span id="label-stat-tier" class="text-xs font-semibold text-slate-500">現在の実力ポジション</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+        </div>
+        <div class="mt-2">
+          <span id="stat-tier-label" class="text-sm sm:text-base font-extrabold text-slate-800 leading-tight block">旧帝大・早慶 上位圏</span>
+        </div>
+        <p id="stat-tier-sub" class="mt-1.5 text-[11px] text-slate-400">国公立前期＋早慶個別日程の併願を推奨</p>
+      </div>
+    </section>
+
+    <!-- 成績入力 ＋ 自動志望校組み合わせ推薦 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- 左カラム：成績入力パネル -->
+      <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3 gap-2">
+          <div>
+            <h2 id="label-sec1-title" class="text-base font-bold text-slate-900">1. 模試・共通テスト成績入力</h2>
+            <p id="label-sec1-desc" class="text-xs text-slate-500">入力値に応じてA〜E判定と偏差値差をリアルタイム更新</p>
+          </div>
+          <!-- 文系・理系切替 -->
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 shrink-0">
+            <button id="btn-track-sci" onclick="setTrack('science')" class="px-3 py-1.5 text-xs font-bold rounded-lg transition tab-active">理系</button>
+            <button id="btn-track-hum" onclick="setTrack('humanities')" class="px-3 py-1.5 text-xs font-bold rounded-lg transition text-slate-600 hover:text-slate-900">文系</button>
+          </div>
+        </div>
+
+        <!-- モード切替タブ -->
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl border border-slate-200">
+          <button id="tab-mode-a" onclick="switchInputMode('hensachi')" class="py-2 px-3 rounded-lg text-xs font-bold transition tab-active flex flex-col items-center">
+            <span id="label-tab-a-main">モードA：駿台全国模試</span>
+            <span id="label-tab-a-sub" class="text-[10px] opacity-80 font-normal">記述式偏差値・科目別加重</span>
+          </button>
+          <button id="tab-mode-b" onclick="switchInputMode('kyote')" class="py-2 px-3 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900 flex flex-col items-center">
+            <span id="label-tab-b-main">モードB：共通テスト自己採点</span>
+            <span id="label-tab-b-sub" class="text-[10px] opacity-80 font-normal">1,000点満点・データネット換算</span>
+          </button>
+        </div>
+
+        <!-- モードA：駿台全国模試 -->
+        <div id="panel-mode-a" class="space-y-4">
+          <div class="flex items-center justify-between bg-blue-50/70 border border-blue-100 rounded-xl p-3 gap-2">
+            <div>
+              <label id="label-submode-title" for="hensachi-submode" class="text-xs font-bold text-slate-700 block">入力方法</label>
+              <span id="label-submode-desc" class="text-[11px] text-slate-500">総合偏差値の直接入力、または科目別加重平均</span>
+            </div>
+            <select id="hensachi-submode" onchange="toggleHensachiSubmode()" class="text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option id="opt-submode-direct" value="direct">総合偏差値を直接入力</option>
+              <option id="opt-submode-subject" value="subject">科目別偏差値から加重計算</option>
+            </select>
+          </div>
+
+          <!-- 直接入力 -->
+          <div id="hensachi-direct-box" class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+            <div class="flex justify-between items-center gap-2">
+              <label id="label-direct-hensachi" for="input-direct-hensachi" class="text-sm font-bold text-slate-800">駿台全国模試 総合偏差値</label>
+              <input id="input-direct-hensachi" type="number" step="0.1" min="35" max="85" value="63.5" oninput="syncSliderFromInput('direct')" class="w-24 text-right font-extrabold text-lg text-sundai-800 bg-white border border-slate-300 rounded-lg px-2.5 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <input id="slider-direct-hensachi" type="range" min="40" max="80" step="0.1" value="63.5" oninput="syncInputFromSlider('direct')" class="w-full accent-sundai-800 cursor-pointer" />
+            <div id="label-scale-hints" class="flex justify-between text-[11px] text-slate-400 font-medium">
+              <span>45 (中堅私大)</span>
+              <span>55 (MARCH/地方国公立)</span>
+              <span>65 (早慶/旧帝大)</span>
+              <span>75+ (東大/医学部)</span>
+            </div>
+          </div>
+
+          <!-- 科目別加重平均入力 -->
+          <div id="hensachi-subject-box" class="hidden space-y-2.5 bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label id="label-sub-eng" for="sub-eng" class="text-xs font-semibold text-slate-600 block mb-1">英語（偏差値）</label>
+                <input id="sub-eng" type="number" step="0.1" min="30" max="85" value="64.0" oninput="recalculateAll()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-800" />
+              </div>
+              <div>
+                <label id="label-sub-math" for="sub-math" class="text-xs font-semibold text-slate-600 block mb-1">数学（偏差値）</label>
+                <input id="sub-math" type="number" step="0.1" min="30" max="85" value="65.0" oninput="recalculateAll()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-800" />
+              </div>
+              <div>
+                <label id="label-sub-jpn" for="sub-jpn" class="text-xs font-semibold text-slate-600 block mb-1">国語（偏差値）</label>
+                <input id="sub-jpn" type="number" step="0.1" min="30" max="85" value="60.0" oninput="recalculateAll()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-800" />
+              </div>
+              <div id="wrap-sub-sci">
+                <label id="label-sub-sci" for="sub-sci" class="text-xs font-semibold text-slate-600 block mb-1">理科（物・化・生 偏差値）</label>
+                <input id="sub-sci" type="number" step="0.1" min="30" max="85" value="63.5" oninput="recalculateAll()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-800" />
+              </div>
+              <div id="wrap-sub-soc" class="hidden">
+                <label id="label-sub-soc" for="sub-soc" class="text-xs font-semibold text-slate-600 block mb-1">地歴・公民（日史/世史/地理）</label>
+                <input id="sub-soc" type="number" step="0.1" min="30" max="85" value="63.0" oninput="recalculateAll()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-800" />
+              </div>
+            </div>
+            <p id="subject-weight-formula" class="text-[11px] text-slate-500 pt-1">
+              ※ 理系加重配分：英語(1.0)＋数学(1.2)＋理科(1.2)＋国語(0.6) で加重平均を算出
+            </p>
+          </div>
+        </div>
+
+        <!-- モードB：共通テスト自己採点（1,000点満点） -->
+        <div id="panel-mode-b" class="hidden space-y-3.5">
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span id="label-kt-box-title" class="text-xs font-bold text-slate-700">共通テスト 自己採点（1,000点満点目安）</span>
+              <span id="kyote-rate-pill" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sundai-800 text-white">得点率 81.2%</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label id="label-kt-jpn" for="kt-jpn" class="text-[11px] font-semibold text-slate-600 block">国語（200点）</label>
+                <input id="kt-jpn" type="number" min="0" max="200" value="156" oninput="recalculateAll()" class="w-full mt-0.5 bg-white border border-slate-300 rounded-lg px-2 py-1 text-sm font-bold" />
+              </div>
+              <div>
+                <label id="label-kt-eng" for="kt-eng" class="text-[11px] font-semibold text-slate-600 block">英語 R+L（200点）</label>
+                <input id="kt-eng" type="number" min="0" max="200" value="168" oninput="recalculateAll()" class="w-full mt-0.5 bg-white border border-slate-300 rounded-lg px-2 py-1 text-sm font-bold" />
+              </div>
+              <div>
+                <label id="label-kt-math" for="kt-math" class="text-[11px] font-semibold text-slate-600 block">数学IA・IIBC（200点）</label>
+                <input id="kt-math" type="number" min="0" max="200" value="166" oninput="recalculateAll()" class="w-full mt-0.5 bg-white border border-slate-300 rounded-lg px-2 py-1 text-sm font-bold" />
+              </div>
+              <div>
+                <label id="label-kt-sci" for="kt-sci" class="text-[11px] font-semibold text-slate-600 block">理科（200/100点）</label>
+                <input id="kt-sci" type="number" min="0" max="200" value="162" oninput="recalculateAll()" class="w-full mt-0.5 bg-white border border-slate-300 rounded-lg px-2 py-1 text-sm font-bold" />
+              </div>
+              <div>
+                <label id="label-kt-soc" for="kt-soc" class="text-[11px] font-semibold text-slate-600 block">地歴・公民（100/200点）</label>
+                <input id="kt-soc" type="number" min="0" max="200" value="80" oninput="recalculateAll()" class="w-full mt-0.5 bg-white border border-slate-300 rounded-lg px-2 py-1 text-sm font-bold" />
+              </div>
+              <div>
+                <label id="label-kt-info" for="kt-info" class="text-[11px] font-semibold text-slate-600 block">情報Ⅰ（100点）</label>
+                <input id="kt-info" type="number" min="0" max="100" value="80" oninput="recalculateAll()" class="w-full mt-0.5 bg-white border border-slate-300 rounded-lg px-2 py-1 text-sm font-bold" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-200 text-xs">
+              <span class="text-slate-600 font-medium"><span id="label-kt-total-prefix">合計点：</span><strong id="kt-total-score" class="text-slate-900 text-sm">812</strong> <span id="label-kt-total-suffix">/ 1,000点</span></span>
+              <span class="text-slate-500"><span id="label-kt-equiv-prefix">換算 駿台偏差値：</span><strong id="kt-equiv-hensachi" class="text-sundai-700">63.5</strong></span>
+            </div>
+          </div>
+          <p id="label-kt-note" class="text-[11px] text-slate-500 leading-relaxed">
+            ※ 駿台全国模試は記述式で母集団レベルが高いため、一般的な全統模試偏差値より低く出る傾向があります。データネット基準の得点率から目安偏差値へ換算しています。
+          </p>
+        </div>
+
+        <!-- A〜E五段階判定基準の凡例 -->
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+          <div id="label-legend-title" class="text-[11px] font-bold text-slate-600 mb-2">合格可能性 五段階判定目安（A判定偏差値基準との差）：</div>
+          <div id="legend-grade-grid" class="grid grid-cols-5 gap-1.5 text-center text-[11px]">
+            <div class="rounded-lg py-1 grade-badge-A font-bold">A (80%+)<br><span class="text-[10px] font-normal">±0.0以上</span></div>
+            <div class="rounded-lg py-1 grade-badge-B font-bold">B (約65%)<br><span class="text-[10px] font-normal">-0.1〜-2.4</span></div>
+            <div class="rounded-lg py-1 grade-badge-C font-bold">C (50%)<br><span class="text-[10px] font-normal">-2.5〜-5.4</span></div>
+            <div class="rounded-lg py-1 grade-badge-D font-bold">D (約35%)<br><span class="text-[10px] font-normal">-5.5〜-8.4</span></div>
+            <div class="rounded-lg py-1 grade-badge-E font-bold">E (20%以下)<br><span class="text-[10px] font-normal">-8.5以下</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右カラム：自動志望校組み合わせ推薦 -->
+      <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between space-y-4">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 flex-wrap">
+                <span id="label-sec2-title">2. 自動志望校組み合わせ推薦（チャレンジ・適正・安全）</span>
+                <span id="label-sec2-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">併願プラン自動生成</span>
+              </h2>
+              <p id="label-sec2-desc" class="text-xs text-slate-500">コースと換算偏差値に基づき、挑戦校・本命校・押さえ校のバランス案を提案します</p>
+            </div>
+            <button id="btn-add-bundle" onclick="addRecommendedBundleToWishlist()" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-sundai-50 hover:bg-blue-100 text-sundai-800 border border-blue-200 transition">
+              + 3校まとめてリスト追加
+            </button>
+          </div>
+
+          <!-- 3段階カード -->
+          <div id="recommendation-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4"></div>
+        </div>
+
+        <!-- 併願・日程アドバイス -->
+        <div id="strategy-advice-box" class="bg-gradient-to-r from-slate-900 to-sundai-900 text-white rounded-xl p-4 space-y-1.5">
+          <div class="flex items-center gap-2 text-xs font-bold text-amber-300">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+            <span id="label-advice-title">出願・併願スケジュール戦略アドバイス</span>
+          </div>
+          <p id="strategy-advice-text" class="text-xs text-slate-200 leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 大学・学部 判定一覧（フィルター＆並び替え） -->
+    <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <h2 id="label-sec3-title" class="text-base font-bold text-slate-900">3. 主要国公私立大学 合格判定一覧</h2>
+          <p id="label-sec3-desc" class="text-xs text-slate-500">大学区分・系統・日程・判定・並び順を指定して志望校を比較できます（全77大学・学部データ収録）</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative">
+            <input id="search-keyword" type="text" placeholder="大学名・学部名で検索（例：東大、早稲田、医）..." oninput="renderUniversityList()" class="text-xs bg-slate-50 border border-slate-300 rounded-xl pl-8 pr-3 py-2 w-60 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <button id="view-btn-card" onclick="switchListView('card')" class="px-2.5 py-1 text-xs font-bold rounded-lg tab-active">カード表示</button>
+            <button id="view-btn-table" onclick="switchListView('table')" class="px-2.5 py-1 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900">一覧表</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- フィルター＆並び替えコントロール -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+        <div>
+          <label id="label-filter-type" for="filter-type" class="text-[11px] font-bold text-slate-500 block mb-1">大学区分</label>
+          <select id="filter-type" onchange="renderUniversityList()" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-700"></select>
+        </div>
+
+        <div>
+          <label id="label-filter-category" for="filter-category" class="text-[11px] font-bold text-slate-500 block mb-1">学部系統</label>
+          <select id="filter-category" onchange="renderUniversityList()" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-700"></select>
+        </div>
+
+        <div>
+          <label id="label-filter-schedule" for="filter-schedule" class="text-[11px] font-bold text-slate-500 block mb-1">入試日程</label>
+          <select id="filter-schedule" onchange="renderUniversityList()" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-700"></select>
+        </div>
+
+        <div>
+          <label id="label-filter-grade" for="filter-grade" class="text-[11px] font-bold text-slate-500 block mb-1">判定フィルター</label>
+          <select id="filter-grade" onchange="renderUniversityList()" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-700"></select>
+        </div>
+
+        <div>
+          <label id="label-sort-by" for="sort-by" class="text-[11px] font-bold text-slate-500 block mb-1">並び替え</label>
+          <select id="sort-by" onchange="renderUniversityList()" class="w-full text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-700"></select>
+        </div>
+      </div>
+
+      <!-- 件数表示＆コース絞り込み -->
+      <div class="flex flex-wrap items-center justify-between text-xs text-slate-500 px-1 gap-2">
+        <span><span id="label-count-prefix">該当件数：</span><strong id="filtered-total-count" class="text-slate-900">0</strong> <span id="label-count-suffix">件</span></span>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="filter-match-track" type="checkbox" checked onchange="renderUniversityList()" class="rounded text-blue-600 focus:ring-blue-500" />
+          <span id="label-match-track" class="font-medium text-slate-700">選択中のコース（理系/文系）に該当する学部のみ表示</span>
+        </label>
+      </div>
+
+      <!-- カード一覧 -->
+      <div id="university-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+      <!-- テーブル一覧 -->
+      <div id="university-table-wrap" class="hidden overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="min-w-full divide-y divide-slate-200 text-xs">
+          <thead class="bg-slate-50 text-slate-600 font-bold">
+            <tr>
+              <th id="th-univ" class="px-3.5 py-3 text-left">大学名・学部名</th>
+              <th id="th-type" class="px-3.5 py-3 text-left">区分・日程</th>
+              <th id="th-sundai" class="px-3.5 py-3 text-center">駿台A判定目安</th>
+              <th id="th-kyote" class="px-3.5 py-3 text-center">共テボーダー目安</th>
+              <th id="th-diff" class="px-3.5 py-3 text-center">偏差値差</th>
+              <th id="th-grade" class="px-3.5 py-3 text-center">判定</th>
+              <th id="th-ratio" class="px-3.5 py-3 text-left">二次配点比率・試験日</th>
+              <th id="th-wish" class="px-3.5 py-3 text-right">リスト</th>
+            </tr>
+          </thead>
+          <tbody id="university-table-body" class="divide-y divide-slate-100 bg-white"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 免責事項フッター -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500 space-y-1">
+    <p id="label-footer-1" class="font-medium text-slate-600">※ 本アプリの偏差値・共通テスト得点率・合格可能性判定は、駿台全国模試およびデータネット傾向をもとに作成したシミュレーション参考値（目安）です。</p>
+    <p id="label-footer-2" class="text-[11px] text-slate-400">実際の出願・受験にあたっては、必ず各大学の最新「募集要項」および大学入試センター・予備校の公式発表をご確認ください。</p>
+  </footer>
+
+  <!-- My志望校リスト スライドドロワー -->
+  <div id="wishlist-overlay" onclick="toggleWishlistDrawer()" class="fixed inset-0 bg-slate-900/50 z-40 hidden transition-opacity"></div>
+  <aside id="wishlist-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-4 bg-sundai-900 text-white flex items-center justify-between">
+      <div>
+        <h3 id="label-drawer-title" class="font-bold text-base">My志望校リスト（日程重複チェック）</h3>
+        <p id="label-drawer-desc" class="text-[11px] text-blue-200">国公立前期の併願不可＆2月私立入試日の重複を自動判定</p>
+      </div>
+      <button onclick="toggleWishlistDrawer()" aria-label="閉じる" class="p-1.5 rounded-lg hover:bg-white/15 text-white">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- 自動チェックアラート領域 -->
+    <div id="wishlist-diagnostics" class="p-3.5 bg-slate-50 border-b border-slate-200 space-y-2 text-xs"></div>
+
+    <!-- 登録リスト -->
+    <div id="wishlist-items-container" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+
+    <div class="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+      <button id="btn-clear-wish" onclick="clearWishlist()" class="px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl border border-rose-200 transition">
+        リストを空にする
+      </button>
+      <button id="btn-copy-wish" onclick="copyWishlistSummary()" class="flex-1 py-2 px-4 text-xs font-bold bg-sundai-800 hover:bg-sundai-700 text-white rounded-xl shadow transition">
+        志望校プランをコピー
+      </button>
+    </div>
+  </aside>
+
+  <!-- オンラインデータ同期＆家庭共有設定モーダル -->
+  <div id="sync-modal-overlay" onclick="toggleSyncModal()" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-4 bg-sundai-900 text-white flex items-center justify-between">
+        <div>
+          <h3 id="label-sync-title" class="font-bold text-base">ネットワーク最新データ同期設定</h3>
+          <p id="label-sync-desc" class="text-[11px] text-blue-200">外部 JSON データ URL を指定すると起動時に最新偏差値を自動取得します</p>
+        </div>
+        <button onclick="toggleSyncModal()" class="p-1.5 rounded-lg hover:bg-white/15 text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+          <div class="flex items-center justify-between">
+            <span id="label-sync-current-source" class="font-bold text-slate-700">現在のデータソース：</span>
+            <span id="sync-source-badge" class="px-2 py-0.5 rounded-full font-bold bg-blue-100 text-blue-800">内蔵データ（77学部）</span>
+          </div>
+          <p id="sync-last-updated" class="text-[11px] text-slate-500">最終更新：内蔵ベースライン（2026-2027年度目安）</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label id="label-sync-url" for="input-remote-data-url" class="font-bold text-slate-700 block">
+            カスタム JSON データ URL（任意 / 空欄時は同階層の ./data.json を自動確認）
+          </label>
+          <input id="input-remote-data-url" type="url" placeholder="例：https://example.com/data.json または ./data.json" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <p id="label-sync-hint" class="text-[11px] text-slate-500 leading-relaxed">
+            ※ GitHub や Cloudflare に <code class="bg-slate-100 px-1 rounded">data.json</code> を置くか、JSON 形式の公開リンクを設定すると、家族の端末でも開くたびに最新偏差値へ自動更新されます（取得失敗時は自動で内蔵データにフォールバック）。
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <button id="btn-export-json" onclick="exportCurrentDataJson()" class="px-3 py-2 rounded-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            現在のデータを data.json 形式で出力
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="btn-reset-data" onclick="resetToBuiltInData()" class="px-3 py-2 rounded-xl font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200 transition">
+              内蔵データに戻す
+            </button>
+            <button id="btn-save-sync" onclick="saveAndFetchRemoteData()" class="px-4 py-2 rounded-xl font-bold bg-sundai-800 hover:bg-sundai-700 text-white shadow transition">
+              保存して今すぐ同期
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 77大学・学部 内蔵ベンチマークデータ（日本語＋中国語対応・ネット取得失敗時の安全フォールバック）
+     */
+    const BUILTIN_UNIVERSITY_DB = [
+      // --- 国公立大学 ---
+      { id: 'todai-ri3', univ: '東京大学', univZh: '东京大学', faculty: '理科三類（医学部）', facultyZh: '理科三类（医学系）', type: 'national', category: 'med', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 77.0, kyoteA: 92.0, ratioNote: '共テ110：二次440（二次重視・面接あり）', ratioNoteZh: '共测110：二次440（重二次笔试・含面试）' },
+      { id: 'todai-ri1', univ: '東京大学', univZh: '东京大学', faculty: '理科一類', facultyZh: '理科一类', type: 'national', category: 'stem', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 68.0, kyoteA: 87.0, ratioNote: '共テ110：二次440（二次記述比重高）', ratioNoteZh: '共测110：二次440（重二次论述与计算）' },
+      { id: 'todai-bun1', univ: '東京大学', univZh: '东京大学', faculty: '文科一類', facultyZh: '文科一类', type: 'national', category: 'law_econ', track: ['humanities'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 67.0, kyoteA: 87.0, ratioNote: '共テ110：二次440（二次記述比重高）', ratioNoteZh: '共测110：二次440（重二次论述与法政基础）' },
+      { id: 'todai-bun2', univ: '東京大学', univZh: '东京大学', faculty: '文科二類', facultyZh: '文科二类', type: 'national', category: 'law_econ', track: ['humanities'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 66.0, kyoteA: 86.0, ratioNote: '共テ110：二次440（英数国社バランス）', ratioNoteZh: '共测110：二次440（英数国社均衡）' },
+
+      { id: 'kyodai-med', univ: '京都大学', univZh: '京都大学', faculty: '医学部 医学科', facultyZh: '医学部 医学科', type: 'national', category: 'med', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 76.0, kyoteA: 91.0, ratioNote: '二次比重高・面接重視（最高峰難関）', ratioNoteZh: '二次权重高・重面试（顶级难关）' },
+      { id: 'kyodai-sci', univ: '京都大学', univZh: '京都大学', faculty: '理学部', facultyZh: '理学部', type: 'national', category: 'stem', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 65.0, kyoteA: 84.0, ratioNote: '二次比重 約75〜80%（数理重視）', ratioNoteZh: '二次权重约75〜80%（重数理思维）' },
+      { id: 'kyodai-eng', univ: '京都大学', univZh: '京都大学', faculty: '工学部', facultyZh: '工学部', type: 'national', category: 'stem', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 64.0, kyoteA: 83.0, ratioNote: '共テ200：二次800（二次8割型）', ratioNoteZh: '共测200：二次800（二次占8成）' },
+      { id: 'kyodai-law', univ: '京都大学', univZh: '京都大学', faculty: '法学部', facultyZh: '法学部', type: 'national', category: 'law_econ', track: ['humanities'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 64.0, kyoteA: 84.0, ratioNote: '二次比重 約70%（記述力重視）', ratioNoteZh: '二次权重约70%（重论述与思辨）' },
+      { id: 'kyodai-let', univ: '京都大学', univZh: '京都大学', faculty: '文学部', facultyZh: '文学部', type: 'national', category: 'hum_soc', track: ['humanities'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 63.0, kyoteA: 83.0, ratioNote: '二次比重 約70%（長文読解・論述）', ratioNoteZh: '二次权重约70%（长文精读与论述）' },
+      { id: 'kyodai-econ', univ: '京都大学', univZh: '京都大学', faculty: '経済学部', facultyZh: '经济学部', type: 'national', category: 'law_econ', track: ['humanities', 'science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 63.0, kyoteA: 83.0, ratioNote: '二次比重 約70%（文理両コース設定）', ratioNoteZh: '二次权重约70%（设文理双赛道）' },
+
+      { id: 'hitotsubashi-com', univ: '一橋大学', univZh: '一桥大学', faculty: '商学部', facultyZh: '商学部', type: 'national', category: 'law_econ', track: ['humanities'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 63.0, kyoteA: 83.0, ratioNote: '共テ：二次 約3：7（数学配点高め）', ratioNoteZh: '共测：二次 约3：7（数学赋分较高）' },
+      { id: 'hitotsubashi-law', univ: '一橋大学', univZh: '一桥大学', faculty: '法学部', facultyZh: '法学部', type: 'national', category: 'law_econ', track: ['humanities'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 63.0, kyoteA: 83.0, ratioNote: '共テ：二次 約3：7（英数国社記述）', ratioNoteZh: '共测：二次 约3：7（英数国社论述）' },
+      { id: 'hitotsubashi-soc', univ: '一橋大学', univZh: '一桥大学', faculty: '社会学部', facultyZh: '社会学部', type: 'national', category: 'hum_soc', track: ['humanities'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 62.0, kyoteA: 82.0, ratioNote: '共テ：二次 約3：7（社会・英語重視）', ratioNoteZh: '共测：二次 约3：7（重社会与英语）' },
+
+      { id: 'isct-info', univ: '東京科学大学', univZh: '东京科学大学', faculty: '情報理工学院', facultyZh: '信息理工学院', type: 'national', category: 'stem', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 65.0, kyoteA: 83.0, ratioNote: '共テは第一段階選抜中心・二次750点勝負', ratioNoteZh: '共测侧重第一阶段筛选・二次750分决胜' },
+      { id: 'isct-eng', univ: '東京科学大学', univZh: '东京科学大学', faculty: '工学院', facultyZh: '工学院', type: 'national', category: 'stem', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 63.0, kyoteA: 81.0, ratioNote: '二次比重 約85%超（英数物化）', ratioNoteZh: '二次权重超85%（英数物化）' },
+
+      { id: 'osaka-med', univ: '大阪大学', univZh: '大阪大学', faculty: '医学部 医学科', facultyZh: '医学部 医学科', type: 'national', category: 'med', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 71.0, kyoteA: 88.0, ratioNote: '共テ450：二次950（二次比重 約68%）', ratioNoteZh: '共测450：二次950（二次权重约68%）' },
+      { id: 'osaka-eng', univ: '大阪大学', univZh: '大阪大学', faculty: '工学部', facultyZh: '工学部', type: 'national', category: 'stem', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 60.0, kyoteA: 79.0, ratioNote: '共テ：二次 約35：65（二次やや高め）', ratioNoteZh: '共测：二次 约35：65（二次权重偏高）' },
+      { id: 'osaka-law', univ: '大阪大学', univZh: '大阪大学', faculty: '法学部', facultyZh: '法学部', type: 'national', category: 'law_econ', track: ['humanities'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 59.0, kyoteA: 79.0, ratioNote: '共テ：二次 約4：6（記述バランス型）', ratioNoteZh: '共测：二次 约4：6（论述均衡型）' },
+      { id: 'osaka-for', univ: '大阪大学', univZh: '大阪大学', faculty: '外国語学部', facultyZh: '外国语学部', type: 'national', category: 'hum_soc', track: ['humanities'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 58.0, kyoteA: 78.0, ratioNote: '共テ：二次 約4：6（外国語配点高）', ratioNoteZh: '共测：二次 约4：6（外语赋分高）' },
+
+      { id: 'tohoku-med', univ: '東北大学', univZh: '东北大学', faculty: '医学部 医学科', facultyZh: '医学部 医学科', type: 'national', category: 'med', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 66.0, kyoteA: 85.0, ratioNote: '共テ：二次 約35：65＋面接', ratioNoteZh: '共测：二次 约35：65＋面试' },
+      { id: 'tohoku-sci', univ: '東北大学', univZh: '东北大学', faculty: '理学部', facultyZh: '理学部', type: 'national', category: 'stem', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 60.0, kyoteA: 79.0, ratioNote: '共テ：二次 約3：7（理科・数学比重高）', ratioNoteZh: '共测：二次 约3：7（理数权重高）' },
+      { id: 'tohoku-eng', univ: '東北大学', univZh: '东北大学', faculty: '工学部', facultyZh: '工学部', type: 'national', category: 'stem', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 59.0, kyoteA: 78.0, ratioNote: '共テ：二次 約35：65（工系総合募集）', ratioNoteZh: '共测：二次 约35：65（工科综合招生）' },
+      { id: 'tohoku-law', univ: '東北大学', univZh: '东北大学', faculty: '法学部', facultyZh: '法学部', type: 'national', category: 'law_econ', track: ['humanities'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 58.0, kyoteA: 78.0, ratioNote: '共テ：二次 約4：6（記述力重視）', ratioNoteZh: '共测：二次 约4：6（重论述能力）' },
+
+      { id: 'nagoya-med', univ: '名古屋大学', univZh: '名古屋大学', faculty: '医学部 医学科', facultyZh: '医学部 医学科', type: 'national', category: 'med', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 67.0, kyoteA: 86.0, ratioNote: '共テ：二次 約3：7（二次記述比重高）', ratioNoteZh: '共测：二次 约3：7（二次论述权重高）' },
+      { id: 'nagoya-eng', univ: '名古屋大学', univZh: '名古屋大学', faculty: '工学部', facultyZh: '工学部', type: 'national', category: 'stem', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 59.0, kyoteA: 78.0, ratioNote: '共テ：二次 約35：65（自動車・航空宇宙等）', ratioNoteZh: '共测：二次 约35：65（汽车・航空航天等）' },
+      { id: 'nagoya-econ', univ: '名古屋大学', univZh: '名古屋大学', faculty: '経済学部', facultyZh: '经济学部', type: 'national', category: 'law_econ', track: ['humanities'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 58.0, kyoteA: 78.0, ratioNote: '共テ：二次 約45：55（均衡型）', ratioNoteZh: '共测：二次 约45：55（均衡型）' },
+
+      { id: 'hokudai-med', univ: '北海道大学', univZh: '北海道大学', faculty: '医学部 医学科', facultyZh: '医学部 医学科', type: 'national', category: 'med', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 66.0, kyoteA: 85.0, ratioNote: '共テ：二次 約35：65＋面接', ratioNoteZh: '共测：二次 约35：65＋面试' },
+      { id: 'hokudai-sci', univ: '北海道大学', univZh: '北海道大学', faculty: '理学部', facultyZh: '理学部', type: 'national', category: 'stem', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 58.0, kyoteA: 77.0, ratioNote: '共テ：二次 約45：55（総合入試理系）', ratioNoteZh: '共测：二次 约45：55（理科综合入试）' },
+      { id: 'hokudai-eng', univ: '北海道大学', univZh: '北海道大学', faculty: '工学部', facultyZh: '工学部', type: 'national', category: 'stem', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 57.0, kyoteA: 76.0, ratioNote: '共テ400：二次450（約47：53均衡型）', ratioNoteZh: '共测400：二次450（约47：53均衡型）' },
+      { id: 'hokudai-law', univ: '北海道大学', univZh: '北海道大学', faculty: '法学部', facultyZh: '法学部', type: 'national', category: 'law_econ', track: ['humanities'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 56.0, kyoteA: 76.0, ratioNote: '共テ：二次 約45：55（総合入試文系）', ratioNoteZh: '共测：二次 约45：55（文科综合入试）' },
+
+      { id: 'kyushu-med', univ: '九州大学', univZh: '九州大学', faculty: '医学部 医学科', facultyZh: '医学部 医学科', type: 'national', category: 'med', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 69.0, kyoteA: 86.0, ratioNote: '共テ450：二次700（二次比重 約61%）', ratioNoteZh: '共测450：二次700（二次权重约61%）' },
+      { id: 'kyushu-eng', univ: '九州大学', univZh: '九州大学', faculty: '工学部', facultyZh: '工学部', type: 'national', category: 'stem', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 57.0, kyoteA: 76.0, ratioNote: '共テ450：二次700（二次比重 約61%）', ratioNoteZh: '共测450：二次700（二次权重约61%）' },
+      { id: 'kyushu-law', univ: '九州大学', univZh: '九州大学', faculty: '法学部', facultyZh: '法学部', type: 'national', category: 'law_econ', track: ['humanities'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 56.0, kyoteA: 76.0, ratioNote: '共テ：二次 約45：55（英・国・小論文等）', ratioNoteZh: '共测：二次 约45：55（英・国・小论文等）' },
+
+      { id: 'kobe-med', univ: '神戸大学', univZh: '神户大学', faculty: '医学部 医学科', facultyZh: '医学部 医学科', type: 'national', category: 'med', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 66.0, kyoteA: 85.0, ratioNote: '共テ：二次 約5：5（共テ・二次均衡）', ratioNoteZh: '共测：二次 约5：5（共测与二次均衡）' },
+      { id: 'kobe-econ', univ: '神戸大学', univZh: '神户大学', faculty: '経済学部', facultyZh: '经济学部', type: 'national', category: 'law_econ', track: ['humanities'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 58.0, kyoteA: 78.0, ratioNote: '共テ：二次 約5：5（共テ得点も重要）', ratioNoteZh: '共测：二次 约5：5（共测分数同样重要）' },
+      { id: 'kobe-law', univ: '神戸大学', univZh: '神户大学', faculty: '法学部', facultyZh: '法学部', type: 'national', category: 'law_econ', track: ['humanities'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 58.0, kyoteA: 78.0, ratioNote: '共テ：二次 約5：5（記述力・基礎力）', ratioNoteZh: '共测：二次 约5：5（重论述与基础力）' },
+
+      { id: 'tsukuba-info', univ: '筑波大学', univZh: '筑波大学', faculty: '情報学群', facultyZh: '情报学群', type: 'national', category: 'stem', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 57.0, kyoteA: 77.0, ratioNote: '共テ：二次 約55：45（共テ比重やや高）', ratioNoteZh: '共测：二次 约55：45（共测权重略高）' },
+      { id: 'tsukuba-hum', univ: '筑波大学', univZh: '筑波大学', faculty: '人文・文化学群', facultyZh: '人文・文化学群', type: 'national', category: 'hum_soc', track: ['humanities'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 56.0, kyoteA: 76.0, ratioNote: '共テ：二次 約55：45（共テ重視型）', ratioNoteZh: '共测：二次 约55：45（侧重共测）' },
+
+      { id: 'ynu-econ', univ: '横浜国立大学', univZh: '横滨国立大学', faculty: '経済学部', facultyZh: '经济学部', type: 'national', category: 'law_econ', track: ['humanities'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 57.0, kyoteA: 77.0, ratioNote: '共テ重視型（二次は総合問題・小論文等）', ratioNoteZh: '侧重共测（二次含综合问题・小论文等）' },
+      { id: 'ynu-eng', univ: '横浜国立大学', univZh: '横滨国立大学', faculty: '理工学部', facultyZh: '理工学部', type: 'national', category: 'stem', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 56.0, kyoteA: 75.0, ratioNote: '共テ：二次 約5：5（首都圏人気理系）', ratioNoteZh: '共测：二次 约5：5（首都圈热门理工）' },
+
+      { id: 'chiba-phar', univ: '千葉大学', univZh: '千叶大学', faculty: '薬学部', facultyZh: '药学部', type: 'national', category: 'med', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 57.0, kyoteA: 77.0, ratioNote: '共テ：二次 約5：5（6年制薬学）', ratioNoteZh: '共测：二次 约5：5（6年制药学）' },
+      { id: 'chiba-eng', univ: '千葉大学', univZh: '千叶大学', faculty: '工学部', facultyZh: '工学部', type: 'national', category: 'stem', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 55.0, kyoteA: 74.0, ratioNote: '共テ：二次 約5：5（デザイン・建築・電気等）', ratioNoteZh: '共测：二次 约5：5（设计・建筑・电气等）' },
+
+      { id: 'tmu-law', univ: '東京都立大学', univZh: '东京都立大学', faculty: '法学部', facultyZh: '法学部', type: 'national', category: 'law_econ', track: ['humanities'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 55.0, kyoteA: 75.0, ratioNote: '共テ重視型（共テ配点比率高め）', ratioNoteZh: '侧重共测（共测赋分比例较高）' },
+      { id: 'tmu-urb', univ: '東京都立大学', univZh: '东京都立大学', faculty: '都市環境学部', facultyZh: '都市环境学部', type: 'national', category: 'stem', track: ['science'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 54.0, kyoteA: 73.0, ratioNote: '共テ：二次 約55：45（環境・建築・都市）', ratioNoteZh: '共测：二次 约55：45（环境・建筑・都市）' },
+
+      { id: 'omu-eng-chu', univ: '大阪公立大学', univZh: '大阪公立大学', faculty: '工学部（中期日程）', facultyZh: '工学部（中期日程）', type: 'national', category: 'stem', track: ['science'], schedule: 'chuki_koki', scheduleLabel: '国公立・中期日程（3/8）', scheduleLabelZh: '国公立・中期日程（3/8）', examDate: '03-08', sundaiA: 63.0, kyoteA: 82.0, ratioNote: '中期日程・共テ＋二次（難関併願組が集中）', ratioNoteZh: '中期日程・共测＋二次（难关冲刺考生集中）' },
+      { id: 'omu-sci-ko', univ: '大阪公立大学', univZh: '大阪公立大学', faculty: '理学部（後期日程）', facultyZh: '理学部（后期日程）', type: 'national', category: 'stem', track: ['science'], schedule: 'chuki_koki', scheduleLabel: '国公立・後期日程（3/12）', scheduleLabelZh: '国公立・后期日程（3/12）', examDate: '03-12', sundaiA: 60.0, kyoteA: 80.0, ratioNote: '後期日程・共テ＋二次（募集人員少・高倍率）', ratioNoteZh: '后期日程・共测＋二次（招生名额少・竞争激烈）' },
+      { id: 'omu-com', univ: '大阪公立大学', univZh: '大阪公立大学', faculty: '商学部（前期日程）', facultyZh: '商学部（前期日程）', type: 'national', category: 'law_econ', track: ['humanities'], schedule: 'zenki', scheduleLabel: '国公立・前期日程', scheduleLabelZh: '国公立・前期日程', examDate: '02-25', sundaiA: 56.0, kyoteA: 76.0, ratioNote: '共テ：二次 約5：5（関西公立商系）', ratioNoteZh: '共测：二次 约5：5（关西公立商科）' },
+
+      // --- 早慶・上智・理科大 ---
+      { id: 'keio-med', univ: '慶應義塾大学', univZh: '庆应义塾大学', faculty: '医学部', facultyZh: '医学部', type: 'top_private', category: 'med', track: ['science'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/9目安）', scheduleLabelZh: '私立一般（2/9参考）', examDate: '02-09', sundaiA: 76.0, kyoteA: 91.0, ratioNote: '独自試験100%（英数理＋小論文・面接）', ratioNoteZh: '自主命题100%（英数理＋小论文・面试）' },
+      { id: 'keio-law', univ: '慶應義塾大学', univZh: '庆应义塾大学', faculty: '法学部', facultyZh: '法学部', type: 'top_private', category: 'law_econ', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/16目安）', scheduleLabelZh: '私立一般（2/16参考）', examDate: '02-16', sundaiA: 66.0, kyoteA: 85.0, ratioNote: '独自試験100%（外国語・地歴・論述力）', ratioNoteZh: '自主命题100%（外语・地历・论述能力）' },
+      { id: 'keio-econ', univ: '慶應義塾大学', univZh: '庆应义塾大学', faculty: '経済学部（A方式）', facultyZh: '经济学部（A方式）', type: 'top_private', category: 'law_econ', track: ['humanities', 'science'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/13目安）', scheduleLabelZh: '私立一般（2/13参考）', examDate: '02-13', sundaiA: 65.0, kyoteA: 84.0, ratioNote: '独自試験100%（英語・数学・小論文）', ratioNoteZh: '自主命题100%（英语・数学・小论文）' },
+      { id: 'keio-com', univ: '慶應義塾大学', univZh: '庆应义塾大学', faculty: '商学部（A方式）', facultyZh: '商学部（A方式）', type: 'top_private', category: 'law_econ', track: ['humanities', 'science'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/14目安）', scheduleLabelZh: '私立一般（2/14参考）', examDate: '02-14', sundaiA: 64.0, kyoteA: 83.0, ratioNote: '独自試験100%（英・数/地歴・論文テスト）', ratioNoteZh: '自主命题100%（英・数/地历・论文测试）' },
+      { id: 'keio-sci', univ: '慶應義塾大学', univZh: '庆应义塾大学', faculty: '理工学部', facultyZh: '理工学部', type: 'top_private', category: 'stem', track: ['science'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/12目安）', scheduleLabelZh: '私立一般（2/12参考）', examDate: '02-12', sundaiA: 64.0, kyoteA: 83.0, ratioNote: '独自試験100%（数・物・化・英の4科目型）', ratioNoteZh: '自主命题100%（数・物・化・英四科）' },
+      { id: 'keio-let', univ: '慶應義塾大学', univZh: '庆应义塾大学', faculty: '文学部', facultyZh: '文学部', type: 'top_private', category: 'hum_soc', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/15目安）', scheduleLabelZh: '私立一般（2/15参考）', examDate: '02-15', sundaiA: 63.0, kyoteA: 82.0, ratioNote: '独自試験100%（英・地歴/数・小論文）', ratioNoteZh: '自主命题100%（英・地历/数・小论文）' },
+      { id: 'keio-sfc', univ: '慶應義塾大学', univZh: '庆应义塾大学', faculty: '総合政策・環境情報学部', facultyZh: '综合政策・环境信息学部', type: 'top_private', category: 'hum_soc', track: ['humanities', 'science'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/17-18目安）', scheduleLabelZh: '私立一般（2/17-18参考）', examDate: '02-17', sundaiA: 63.0, kyoteA: 82.0, ratioNote: '独自試験100%（小論文＋外国語/数学）', ratioNoteZh: '自主命题100%（小论文＋外语/数学）' },
+
+      { id: 'waseda-pse', univ: '早稲田大学', univZh: '早稻田大学', faculty: '政治経済学部', facultyZh: '政治经济学部', type: 'top_private', category: 'law_econ', track: ['humanities', 'science'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/20目安）', scheduleLabelZh: '私立一般（2/20参考）', examDate: '02-20', sundaiA: 66.0, kyoteA: 85.0, ratioNote: '共テ必須＋独自総合問題（併用・合算型）', ratioNoteZh: '须参加共测＋自主综合问题（合并计分）' },
+      { id: 'waseda-law', univ: '早稲田大学', univZh: '早稻田大学', faculty: '法学部', facultyZh: '法学部', type: 'top_private', category: 'law_econ', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/15目安）', scheduleLabelZh: '私立一般（2/15参考）', examDate: '02-15', sundaiA: 65.0, kyoteA: 84.0, ratioNote: '独自試験100%（外国語・国語・地歴）', ratioNoteZh: '自主命题100%（外语・国语・地历）' },
+      { id: 'waseda-com', univ: '早稲田大学', univZh: '早稻田大学', faculty: '商学部', facultyZh: '商学部', type: 'top_private', category: 'law_econ', track: ['humanities', 'science'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/21目安）', scheduleLabelZh: '私立一般（2/21参考）', examDate: '02-21', sundaiA: 64.0, kyoteA: 83.0, ratioNote: '独自試験100%（地歴公民型・数学型）', ratioNoteZh: '自主命题100%（地历公民型・数学型）' },
+      { id: 'waseda-sci1', univ: '早稲田大学', univZh: '早稻田大学', faculty: '基幹理工学部', facultyZh: '基干理工学部', type: 'top_private', category: 'stem', track: ['science'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/16目安）', scheduleLabelZh: '私立一般（2/16参考）', examDate: '02-16', sundaiA: 63.0, kyoteA: 82.0, ratioNote: '独自試験100%（理工3学部同日実施）', ratioNoteZh: '自主命题100%（理工三学部同日考试）' },
+      { id: 'waseda-sci2', univ: '早稲田大学', univZh: '早稻田大学', faculty: '先進理工学部', facultyZh: '先进理工学部', type: 'top_private', category: 'stem', track: ['science'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/16目安）', scheduleLabelZh: '私立一般（2/16参考）', examDate: '02-16', sundaiA: 63.0, kyoteA: 82.0, ratioNote: '独自試験100%（生命・化学・物理系）', ratioNoteZh: '自主命题100%（生命・化学・物理系）' },
+      { id: 'waseda-let', univ: '早稲田大学', univZh: '早稻田大学', faculty: '文学部', facultyZh: '文学部', type: 'top_private', category: 'hum_soc', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/17目安）', scheduleLabelZh: '私立一般（2/17参考）', examDate: '02-17', sundaiA: 63.0, kyoteA: 82.0, ratioNote: '独自試験100%（国語・外国語・地歴）', ratioNoteZh: '自主命题100%（国语・外语・地历）' },
+      { id: 'waseda-soc', univ: '早稲田大学', univZh: '早稻田大学', faculty: '社会科学部', facultyZh: '社会科学部', type: 'top_private', category: 'hum_soc', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/22目安）', scheduleLabelZh: '私立一般（2/22参考）', examDate: '02-22', sundaiA: 63.0, kyoteA: 82.0, ratioNote: '独自試験100%（総合問題・外国語・地歴）', ratioNoteZh: '自主命题100%（综合问题・外语・地历）' },
+
+      { id: 'sophia-for', univ: '上智大学', univZh: '上智大学', faculty: '外国語学部', facultyZh: '外国语学部', type: 'top_private', category: 'hum_soc', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2月上旬目安）', scheduleLabelZh: '私立一般（2月上旬参考）', examDate: '02-04', sundaiA: 61.0, kyoteA: 81.0, ratioNote: '共テ併用／TEAPスコア利用方式あり', ratioNoteZh: '含共测并用／TEAP英语成绩利用方式' },
+      { id: 'sophia-law', univ: '上智大学', univZh: '上智大学', faculty: '法学部', facultyZh: '法学部', type: 'top_private', category: 'law_econ', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2月上旬目安）', scheduleLabelZh: '私立一般（2月上旬参考）', examDate: '02-03', sundaiA: 60.0, kyoteA: 80.0, ratioNote: '共テ＋学部学科試験併用型中心', ratioNoteZh: '以共测＋院系专业考试并用为主' },
+      { id: 'sophia-econ', univ: '上智大学', univZh: '上智大学', faculty: '経済学部', facultyZh: '经济学部', type: 'top_private', category: 'law_econ', track: ['humanities', 'science'], schedule: 'private_ippan', scheduleLabel: '私立一般（2月上旬目安）', scheduleLabelZh: '私立一般（2月上旬参考）', examDate: '02-04', sundaiA: 59.0, kyoteA: 79.0, ratioNote: '共テ併用／TEAP利用方式あり', ratioNoteZh: '含共测并用／TEAP成绩利用方式' },
+
+      { id: 'tus-sci', univ: '東京理科大学', univZh: '东京理科大学', faculty: '理学部第一部（B方式）', facultyZh: '理学部第一部（B方式）', type: 'top_private', category: 'stem', track: ['science'], schedule: 'private_ippan', scheduleLabel: '私立一般（2月上旬目安）', scheduleLabelZh: '私立一般（2月上旬参考）', examDate: '02-06', sundaiA: 58.0, kyoteA: 77.0, ratioNote: '独自試験100%（数・理・英の3科目）', ratioNoteZh: '自主命题100%（数・理・英三科）' },
+      { id: 'tus-eng', univ: '東京理科大学', univZh: '东京理科大学', faculty: '工学部（B方式）', facultyZh: '工学部（B方式）', type: 'top_private', category: 'stem', track: ['science'], schedule: 'private_ippan', scheduleLabel: '私立一般（2月上旬目安）', scheduleLabelZh: '私立一般（2月上旬参考）', examDate: '02-07', sundaiA: 57.0, kyoteA: 76.0, ratioNote: '独自試験100%（数・理・英の実力勝負）', ratioNoteZh: '自主命题100%（数・理・英硬实力）' },
+      { id: 'tus-phar', univ: '東京理科大学', univZh: '东京理科大学', faculty: '薬学部（B方式）', facultyZh: '药学部（B方式）', type: 'top_private', category: 'med', track: ['science'], schedule: 'private_ippan', scheduleLabel: '私立一般（2月上旬目安）', scheduleLabelZh: '私立一般（2月上旬参考）', examDate: '02-08', sundaiA: 57.0, kyoteA: 76.0, ratioNote: '独自試験100%（英・数・化）', ratioNoteZh: '自主命题100%（英・数・化）' },
+
+      { id: 'juntendo-med', univ: '順天堂大学', univZh: '顺天堂大学', faculty: '医学部 医学科（A入試）', facultyZh: '医学部 医学科（A入试）', type: 'top_private', category: 'med', track: ['science'], schedule: 'private_ippan', scheduleLabel: '私立一般（2月上旬目安）', scheduleLabelZh: '私立一般（2月上旬参考）', examDate: '02-02', sundaiA: 68.0, kyoteA: 85.0, ratioNote: '独自試験（英・数・理）＋小論文・面接', ratioNoteZh: '自主命题（英・数・理）＋小论文・面试' },
+      { id: 'juntendo-hds', univ: '順天堂大学', univZh: '顺天堂大学', faculty: '健康データサイエンス学部', facultyZh: '健康数据科学学部', type: 'march_kankodorit', category: 'stem', track: ['science', 'humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2月上旬目安）', scheduleLabelZh: '私立一般（2月上旬参考）', examDate: '02-04', sundaiA: 54.0, kyoteA: 75.0, ratioNote: '英語＋数学/理科/情報等（データ分析・健康）', ratioNoteZh: '英语＋数学/理科/情报等（健康数据分析）' },
+
+      // --- MARCH・関関同立 ---
+      { id: 'meiji-pse', univ: '明治大学', univZh: '明治大学', faculty: '政治経済学部', facultyZh: '政治经济学部', type: 'march_kankodorit', category: 'law_econ', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/5・2/11目安）', scheduleLabelZh: '私立一般（2/5・2/11参考）', examDate: '02-11', sundaiA: 59.0, kyoteA: 80.0, ratioNote: '独自試験100%（学部別・全学部日程）', ratioNoteZh: '自主命题100%（分院系・全学部统考）' },
+      { id: 'meiji-law', univ: '明治大学', univZh: '明治大学', faculty: '法学部', facultyZh: '法学部', type: 'march_kankodorit', category: 'law_econ', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/5・2/13目安）', scheduleLabelZh: '私立一般（2/5・2/13参考）', examDate: '02-13', sundaiA: 58.0, kyoteA: 79.0, ratioNote: '独自試験100%（学部別日程は募集枠大）', ratioNoteZh: '自主命题100%（分院系日程名额较多）' },
+      { id: 'meiji-com', univ: '明治大学', univZh: '明治大学', faculty: '商学部', facultyZh: '商学部', type: 'march_kankodorit', category: 'law_econ', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/5・2/12目安）', scheduleLabelZh: '私立一般（2/5・2/12参考）', examDate: '02-12', sundaiA: 58.0, kyoteA: 79.0, ratioNote: '独自試験100%（英語・国語・地歴/数）', ratioNoteZh: '自主命题100%（英语・国语・地历/数）' },
+      { id: 'meiji-sci', univ: '明治大学', univZh: '明治大学', faculty: '理工学部', facultyZh: '理工学部', type: 'march_kankodorit', category: 'stem', track: ['science'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/5・2/8目安）', scheduleLabelZh: '私立一般（2/5・2/8参考）', examDate: '02-08', sundaiA: 57.0, kyoteA: 77.0, ratioNote: '独自試験100%（数・理・英）', ratioNoteZh: '自主命题100%（数・理・英）' },
+
+      { id: 'aoyama-ipe', univ: '青山学院大学', univZh: '青山学院大学', faculty: '国際政治経済学部', facultyZh: '国际政治经济学部', type: 'march_kankodorit', category: 'law_econ', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/7・2/13目安）', scheduleLabelZh: '私立一般（2/7・2/13参考）', examDate: '02-13', sundaiA: 58.0, kyoteA: 79.0, ratioNote: '個別A方式は共テ併用／全学部は独自試験', ratioNoteZh: '个别A方式含共测并用／全学部为自主命题' },
+      { id: 'aoyama-law', univ: '青山学院大学', univZh: '青山学院大学', faculty: '法学部', facultyZh: '法学部', type: 'march_kankodorit', category: 'law_econ', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/7・2/14目安）', scheduleLabelZh: '私立一般（2/7・2/14参考）', examDate: '02-14', sundaiA: 57.0, kyoteA: 78.0, ratioNote: '独自試験／共テ併用方式あり', ratioNoteZh: '设自主命题／共测并用方式' },
+      { id: 'aoyama-econ', univ: '青山学院大学', univZh: '青山学院大学', faculty: '経済学部', facultyZh: '经济学部', type: 'march_kankodorit', category: 'law_econ', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/7・2/12目安）', scheduleLabelZh: '私立一般（2/7・2/12参考）', examDate: '02-12', sundaiA: 56.0, kyoteA: 77.0, ratioNote: '独自試験／共テ併用方式あり', ratioNoteZh: '设自主命题／共测并用方式' },
+
+      { id: 'rikkyo-icc', univ: '立教大学', univZh: '立教大学', faculty: '異文化コミュニケーション学部', facultyZh: '跨文化交流学部', type: 'march_kankodorit', category: 'hum_soc', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/6-13目安）', scheduleLabelZh: '私立一般（2/6-13参考）', examDate: '02-09', sundaiA: 58.0, kyoteA: 80.0, ratioNote: '英語は共テまたは外部英語検定スコア利用', ratioNoteZh: '英语采用共测或外部英语考试成绩' },
+      { id: 'rikkyo-econ', univ: '立教大学', univZh: '立教大学', faculty: '経済学部', facultyZh: '经济学部', type: 'march_kankodorit', category: 'law_econ', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/6-13目安）', scheduleLabelZh: '私立一般（2/6-13参考）', examDate: '02-08', sundaiA: 56.0, kyoteA: 77.0, ratioNote: '独自試験（国・数/地歴）＋英語スコア', ratioNoteZh: '自主命题（国・数/地历）＋英语成绩' },
+      { id: 'rikkyo-law', univ: '立教大学', univZh: '立教大学', faculty: '法学部', facultyZh: '法学部', type: 'march_kankodorit', category: 'law_econ', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/6-13目安）', scheduleLabelZh: '私立一般（2/6-13参考）', examDate: '02-10', sundaiA: 56.0, kyoteA: 77.0, ratioNote: '独自試験（国・地歴）＋英語スコア', ratioNoteZh: '自主命题（国・地历）＋英语成绩' },
+
+      { id: 'chuo-law', univ: '中央大学', univZh: '中央大学', faculty: '法学部', facultyZh: '法学部', type: 'march_kankodorit', category: 'law_econ', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2月上旬〜中旬）', scheduleLabelZh: '私立一般（2月上旬〜中旬）', examDate: '02-11', sundaiA: 59.0, kyoteA: 80.0, ratioNote: '独自試験100%（英語・国語・地歴/数）', ratioNoteZh: '自主命题100%（英语・国语・地历/数）' },
+      { id: 'chuo-com', univ: '中央大学', univZh: '中央大学', faculty: '商学部', facultyZh: '商学部', type: 'march_kankodorit', category: 'law_econ', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2月上旬〜中旬）', scheduleLabelZh: '私立一般（2月上旬〜中旬）', examDate: '02-10', sundaiA: 55.0, kyoteA: 76.0, ratioNote: '独自試験100%（3科目・標準問題中心）', ratioNoteZh: '自主命题100%（三科・标准题为主）' },
+      { id: 'chuo-sci', univ: '中央大学', univZh: '中央大学', faculty: '理工学部', facultyZh: '理工学部', type: 'march_kankodorit', category: 'stem', track: ['science'], schedule: 'private_ippan', scheduleLabel: '私立一般（2月上旬〜中旬）', scheduleLabelZh: '私立一般（2月上旬〜中旬）', examDate: '02-09', sundaiA: 54.0, kyoteA: 74.0, ratioNote: '独自試験100%（英・数・理）', ratioNoteZh: '自主命题100%（英・数・理）' },
+
+      { id: 'hosei-law', univ: '法政大学', univZh: '法政大学', faculty: '法学部（T日程・A方式）', facultyZh: '法学部（T日程・A方式）', type: 'march_kankodorit', category: 'law_econ', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/5・2/8目安）', scheduleLabelZh: '私立一般（2/5・2/8参考）', examDate: '02-08', sundaiA: 55.0, kyoteA: 76.0, ratioNote: '独自試験100%（T日程は地方試験場あり）', ratioNoteZh: '自主命题100%（T日程设外地考点）' },
+      { id: 'hosei-econ', univ: '法政大学', univZh: '法政大学', faculty: '経済学部（T日程・A方式）', facultyZh: '经济学部（T日程・A方式）', type: 'march_kankodorit', category: 'law_econ', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/5・2/14目安）', scheduleLabelZh: '私立一般（2/5・2/14参考）', examDate: '02-14', sundaiA: 54.0, kyoteA: 75.0, ratioNote: '独自試験100%（3科目・標準レベル）', ratioNoteZh: '自主命题100%（三科・标准难度）' },
+      { id: 'hosei-sci', univ: '法政大学', univZh: '法政大学', faculty: '理工学部（T日程・A方式）', facultyZh: '理工学部（T日程・A方式）', type: 'march_kankodorit', category: 'stem', track: ['science'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/5・2/10目安）', scheduleLabelZh: '私立一般（2/5・2/10参考）', examDate: '02-10', sundaiA: 53.0, kyoteA: 73.0, ratioNote: '独自試験100%（英・数・理）', ratioNoteZh: '自主命题100%（英・数・理）' },
+
+      { id: 'doshisha-law', univ: '同志社大学', univZh: '同志社大学', faculty: '法学部', facultyZh: '法学部', type: 'march_kankodorit', category: 'law_econ', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/5・2/9目安）', scheduleLabelZh: '私立一般（2/5・2/9参考）', examDate: '02-09', sundaiA: 58.0, kyoteA: 79.0, ratioNote: '独自試験100%（全学部・学部個別日程）', ratioNoteZh: '自主命题100%（全学部・分院系日程）' },
+      { id: 'doshisha-econ', univ: '同志社大学', univZh: '同志社大学', faculty: '経済学部', facultyZh: '经济学部', type: 'march_kankodorit', category: 'law_econ', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/5・2/8目安）', scheduleLabelZh: '私立一般（2/5・2/8参考）', examDate: '02-08', sundaiA: 57.0, kyoteA: 78.0, ratioNote: '独自試験100%（高得点勝負になりやすい）', ratioNoteZh: '自主命题100%（通常需要较高得分率）' },
+      { id: 'doshisha-sci', univ: '同志社大学', univZh: '同志社大学', faculty: '理工学部', facultyZh: '理工学部', type: 'march_kankodorit', category: 'stem', track: ['science'], schedule: 'private_ippan', scheduleLabel: '私立一般（2/4・2/7目安）', scheduleLabelZh: '私立一般（2/4・2/7参考）', examDate: '02-07', sundaiA: 56.0, kyoteA: 76.0, ratioNote: '独自試験100%（数・理・英）', ratioNoteZh: '自主命题100%（数・理・英）' },
+
+      { id: 'ritsumei-ir', univ: '立命館大学', univZh: '立命馆大学', faculty: '国際関係学部', facultyZh: '国际关系学部', type: 'march_kankodorit', category: 'hum_soc', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2月上旬目安）', scheduleLabelZh: '私立一般（2月上旬参考）', examDate: '02-02', sundaiA: 56.0, kyoteA: 77.0, ratioNote: '独自試験100%（全学統一・2月初旬実施）', ratioNoteZh: '自主命题100%（全校统考・2月初举行）' },
+      { id: 'ritsumei-law', univ: '立命館大学', univZh: '立命馆大学', faculty: '法学部', facultyZh: '法学部', type: 'march_kankodorit', category: 'law_econ', track: ['humanities'], schedule: 'private_ippan', scheduleLabel: '私立一般（2月上旬目安）', scheduleLabelZh: '私立一般（2月上旬参考）', examDate: '02-03', sundaiA: 54.0, kyoteA: 75.0, ratioNote: '独自試験100%（複数日程受験可能）', ratioNoteZh: '自主命题100%（可报考多场次）' },
+      { id: 'ritsumei-sci', univ: '立命館大学', univZh: '立命馆大学', faculty: '理工学部', facultyZh: '理工学部', type: 'march_kankodorit', category: 'stem', track: ['science'], schedule: 'private_ippan', scheduleLabel: '私立一般（2月上旬目安）', scheduleLabelZh: '私立一般（2月上旬参考）', examDate: '02-02', sundaiA: 53.0, kyoteA: 73.0, ratioNote: '独自試験100%（理系型・全学統一）', ratioNoteZh: '自主命题100%（理科型・全校统考）' }
+    ];
+
+    // アクティブな大学データベース（起動時にオンラインJSONがあれば自動上書き）
+    let UNIVERSITY_DB = [...BUILTIN_UNIVERSITY_DB];
+
+    const STORAGE_KEYS = {
+      STATE: 'sundai_family_app_state_v1',
+      REMOTE_URL: 'sundai_family_remote_data_url_v1',
+      CACHED_DB: 'sundai_family_cached_db_v1'
+    };
+
+    const I18N = {
+      ja: {
+        docTitle: '駿台模試・共通テスト 大学判定＆志望校レコメンダー',
+        headerTitle: '駿台模試・共通テスト 大学判定＆志望校レコメンダー',
+        headerBadgeBuiltin: '2026-2027年度 基準目安',
+        headerBadgeRemote: (ver) => `オンライン同期済 (${ver})`,
+        headerSub: '駿台全国模試（記述式偏差値）＆ 共通テストリサーチ・データネット（1,000点満点）対応',
+        syncBtn: 'データ同期',
+        langToggle: '中文 / 日本語',
+        sampleBtn: 'サンプル切替',
+        wishlistBtn: 'My志望校リスト',
+        statHensachi: '換算 駿台偏差値',
+        trackSci: '理系コース',
+        trackHum: '文系コース',
+        btnSci: '理系',
+        btnHum: '文系',
+        subMetricPrefix: '共テ換算 約',
+        modeNoteDirect: '駿台全国模試（記述式）基準で算出',
+        modeNoteKyote: '共通テスト得点率（データネット目安）から換算',
+        statA: 'A判定 志望校数（80%以上）',
+        statANote: '現在偏差値がA判定ライン以上の目安',
+        statBC: 'B/C判定 狙い目校（約50〜65%）',
+        statBCNote: 'A判定との差 -5.4以内・逆転射程圏',
+        unitFaculty: '学部・日程',
+        statTier: '現在の実力ポジション',
+        tierMed: '東大理三・国公立医学部 最難関圏',
+        tierMedSub: '最難関医学科・難関大が射程・記述＆面接対策を徹底',
+        tierTop: '東大・京大・一橋・科学大・早慶圏',
+        tierTopSub: '国公立前期＋早慶個別日程の併願を推奨',
+        tierUpper: '旧帝大・早慶・神戸・筑波 上位圏',
+        tierUpperSub: '旧帝大挑戦＋MARCH学部別日程での押さえが有効',
+        tierMid: '地方国公立・MARCH・関関同立 圏',
+        tierMidSub: '共テ重視国公立＋MARCH/関関同立の複数日程併願を推奨',
+        tierBase: '地方国公立・中堅私大 射程圏',
+        tierBaseSub: '共テ基礎固めと一般入試の日程分散が鍵',
+        sec1Title: '1. 模試・共通テスト成績入力',
+        sec1Desc: '入力値に応じてA〜E判定と偏差値差をリアルタイム更新',
+        tabAMain: 'モードA：駿台全国模試',
+        tabASub: '記述式偏差値・科目別加重',
+        tabBMain: 'モードB：共通テスト自己採点',
+        tabBSub: '1,000点満点・データネット換算',
+        submodeTitle: '入力方法',
+        submodeDesc: '総合偏差値の直接入力、または科目別加重平均',
+        optDirect: '総合偏差値を直接入力',
+        optSubject: '科目別偏差値から加重計算',
+        directHensachi: '駿台全国模試 総合偏差値',
+        scaleHints: ['45 (中堅私大)', '55 (MARCH/地方国公立)', '65 (早慶/旧帝大)', '75+ (東大/医学部)'],
+        subEng: '英語（偏差値）',
+        subMath: '数学（偏差値）',
+        subJpn: '国語（偏差値）',
+        subSci: '理科（物・化・生 偏差値）',
+        subSoc: '地歴・公民（日史/世史/地理）',
+        formulaSci: '※ 理系加重配分：英語(1.0)＋数学(1.2)＋理科(1.2)＋国語(0.6) で加重平均を算出',
+        formulaHum: '※ 文系加重配分：英語(1.2)＋国語(1.1)＋地歴・公民(1.0)＋数学(0.7) で加重平均を算出',
+        ktBoxTitle: '共通テスト 自己採点（1,000点満点目安）',
+        ratePill: (r) => `得点率 ${r.toFixed(1)}%`,
+        ktJpn: '国語（200点）',
+        ktEng: '英語 R+L（200点）',
+        ktMath: '数学IA・IIBC（200点）',
+        ktSci: '理科（200/100点）',
+        ktSoc: '地歴・公民（100/200点）',
+        ktInfo: '情報Ⅰ（100点）',
+        ktTotalPrefix: '合計点：',
+        ktTotalSuffix: '/ 1,000点',
+        ktEquivPrefix: '換算 駿台偏差値：',
+        ktNote: '※ 駿台全国模試は記述式で母集団レベルが高いため、一般的な全統模試偏差値より低く出る傾向があります。データネット基準の得点率から目安偏差値へ換算しています。',
+        legendTitle: '合格可能性 五段階判定目安（A判定偏差値基準との差）：',
+        legendItems: [
+          ['A (80%+)', '±0.0以上'],
+          ['B (約65%)', '-0.1〜-2.4'],
+          ['C (50%)', '-2.5〜-5.4'],
+          ['D (約35%)', '-5.5〜-8.4'],
+          ['E (20%以下)', '-8.5以下']
+        ],
+        sec2Title: '2. 自動志望校組み合わせ推薦（チャレンジ・適正・安全）',
+        sec2Badge: '併願プラン自動生成',
+        sec2Desc: 'コースと換算偏差値に基づき、挑戦校・本命校・押さえ校のバランス案を提案します',
+        addBundle: '+ 3校まとめてリスト追加',
+        roleStretch: 'チャレンジ校（挑戦）',
+        roleTarget: '適正・本命校（実力相応）',
+        roleSafety: '安全・押さえ校（確保）',
+        aEstPrefix: 'A目安: ',
+        inWishBtn: '✓ リスト登録済み',
+        addWishBtn: '+ リストに追加',
+        adviceTitle: '出願・併願スケジュール戦略アドバイス',
+        adviceHigh: (c, h) => `【${c}・換算偏差値 ${h.toFixed(1)}】国公立前期は本命・挑戦校を軸にしつつ、2月中旬の早慶学部別日程を併願するのが王道です（2/15 慶應文・早稲田法、2/16 慶應法・早稲田理工などの日程重複に注意）。2月上旬に理科大やMARCH学部別日程で押さえを確保しておくと精神面でも安定します。`,
+        adviceMid: (c, h) => `【${c}・換算偏差値 ${h.toFixed(1)}】旧帝大・難関国公立と早慶・MARCHの併願帯です。MARCHは全学部統一入試よりも「学部別日程」の方が募集枠が大きく合格最低点が下がる傾向があるため、本命・押さえともに学部別日程を軸に組み立てましょう。`,
+        adviceLow: (c, h) => `【${c}・換算偏差値 ${h.toFixed(1)}】共テ比率が高めの国公立前期と、MARCH・関関同立の複数日程を組み合わせる戦略が有効です。2月初旬（2/1〜2/8頃）の入試日程を活用して早めに合格を確保し、本命校へ集中できる環境を整えましょう。`,
+        sec3Title: '3. 主要国公私立大学 合格判定一覧',
+        sec3Desc: (cnt) => `大学区分・系統・日程・判定・並び順を指定して志望校を比較できます（全${cnt}大学・学部データ収録）`,
+        searchPlaceholder: '大学名・学部名で検索（例：東大、早稲田、順天堂、医）...',
+        viewCard: 'カード表示',
+        viewTable: '一覧表',
+        filterType: '大学区分',
+        filterCategory: '学部系統',
+        filterSchedule: '入試日程',
+        filterGrade: '判定フィルター',
+        sortBy: '並び替え',
+        typeOpts: [
+          ['all', 'すべて（国公立・私立）'],
+          ['national', '国公立（国立・公立）'],
+          ['top_private', '早慶・上智・理科大'],
+          ['march_kankodorit', 'MARCH・関関同立']
+        ],
+        catOpts: [
+          ['all', 'すべての系統'],
+          ['med', '医学部・薬学系'],
+          ['stem', '理工・情報系'],
+          ['law_econ', '法学・経済・商学系'],
+          ['hum_soc', '文・社会・国際・総合系']
+        ],
+        schedOpts: [
+          ['all', 'すべての日程'],
+          ['zenki', '国公立・前期日程（2月下旬）'],
+          ['chuki_koki', '国公立・中期／後期日程（3月）'],
+          ['private_ippan', '私立一般入試（2月上旬〜中旬）']
+        ],
+        gradeOpts: [
+          ['all', '全判定（A〜E）を表示'],
+          ['ABC', '射程圏（A・B・C判定のみ）'],
+          ['A', 'A判定のみ（合格可能性80%+）'],
+          ['BC', '挑戦・狙い目（B・C判定のみ）']
+        ],
+        sortOpts: [
+          ['hensachi_desc', '駿台A判定偏差値（高い順）'],
+          ['hensachi_asc', '駿台A判定偏差値（低い順）'],
+          ['diff_desc', '偏差値差（余裕がある順）'],
+          ['date_asc', '試験日順（早い順）']
+        ],
+        countPrefix: '該当件数：',
+        countSuffix: '件',
+        matchTrack: '選択中のコース（理系/文系）に該当する学部のみ表示',
+        emptyCard: '条件に一致する大学・学部が見つかりませんでした。フィルター条件を変更してください。',
+        emptyTable: '該当データがありません',
+        badgeNational: '国公立',
+        badgeTopPrivate: '早慶・上智・理科大',
+        badgeMarch: 'MARCH・関関同立',
+        gradeWord: '判定',
+        prob80: '80%以上',
+        prob65: '約65%',
+        prob50: '50%ボーダー',
+        prob35: '約35%',
+        prob20: '20%以下',
+        cardSundaiA: '駿台A目安',
+        cardDiff: '偏差値差',
+        cardKyoteA: '共テボーダー',
+        examDatePrefix: '試験日目安：',
+        registeredBtn: '✓ 登録済み',
+        thUniv: '大学名・学部名',
+        thType: '区分・日程',
+        thSundai: '駿台A判定目安',
+        thKyote: '共テボーダー目安',
+        thDiff: '偏差値差',
+        thGrade: '判定',
+        thRatio: '二次配点比率・試験日',
+        thWish: 'リスト',
+        tblRegistered: '登録済',
+        tblAdd: '+ 追加',
+        footer1: '※ 本アプリの偏差値・共通テスト得点率・合格可能性判定は、駿台全国模試およびデータネット傾向をもとに作成したシミュレーション参考値（目安）です。',
+        footer2: '実際の出願・受験にあたっては、必ず各大学の最新「募集要項」および大学入試センター・予備校の公式発表をご確認ください。',
+        drawerTitle: 'My志望校リスト（日程重複チェック）',
+        drawerDesc: '国公立前期の併願不可＆2月私立入試日の重複を自動判定',
+        clearWish: 'リストを空にする',
+        copyWish: '志望校プランをコピー',
+        wishEmptyDiag: '志望校が未登録です。「+ リストに追加」から登録すると、入試日程の重複や併願バランスを自動チェックします。',
+        wishEmptyList: '志望校リストは空です',
+        warnZenki: (cnt, names) => `⚠️ <strong>国公立前期の併願不可アラート：</strong>前期日程に${cnt}件（${names}）が含まれています。国公立前期は1大学1学部のみ出願可能です（二重出願は無効となります）。`,
+        warnDate: (dt, names) => `⚠️ <strong>私立入試日程の重複（${dt}目安）：</strong>${names} の試験日が重なっています。実際の募集要項で日程を確認のうえ選択してください。`,
+        warnNoSafe: '💡 <strong>押さえ校の確認：</strong>現在A判定（80%以上）の志望校が含まれていません。リスク分散のため押さえ校の追加もご検討ください。',
+        wishOk: '✅ 登録された志望校に日程重複はありません。併願スケジュールを確認しましょう。',
+        syncTitle: 'ネットワーク最新データ同期設定',
+        syncDesc: '外部 JSON データ URL を指定すると起動時に最新偏差値を自動取得します',
+        syncCurrentSource: '現在のデータソース：',
+        syncSourceBuiltin: (cnt) => `内蔵データ（${cnt}学部）`,
+        syncSourceRemote: (cnt) => `オンライン同期データ（${cnt}学部）`,
+        syncUrlLabel: 'カスタム JSON データ URL（任意 / 空欄時は同階層の ./data.json を自動確認）',
+        syncHint: '※ GitHub や Cloudflare に data.json を置くか、JSON 形式の公開リンクを設定すると、家族の端末でも開くたびに最新偏差値へ自動更新されます（取得失敗時は自動で内蔵データにフォールバック）。',
+        exportJsonBtn: '現在のデータを data.json 形式で出力',
+        resetDataBtn: '内蔵データに戻す',
+        saveSyncBtn: '保存して今すぐ同期',
+        toastAdded: (name) => `「${name}」をリストに追加しました`,
+        toastRemoved: (name) => `「${name}」をリストから削除しました`,
+        toastBundleAdded: (cnt) => `おすすめ${cnt}校をMy志望校リストに追加しました`,
+        toastBundleExists: 'おすすめ校はすでにすべてリストに登録されています',
+        toastCleared: 'My志望校リストを空にしました',
+        toastCopyEmpty: '志望校リストが空のためコピーできません',
+        toastCopied: 'My志望校リストをクリップボードにコピーしました',
+        toastSample: (name) => `サンプルデータ「${name}」を反映しました`,
+        toastLang: '表示言語を日本語に切り替えました',
+        toastSyncSuccess: (cnt) => `最新データ（${cnt}学部）をネットワークから同期しました`,
+        toastSyncFallback: '外部データが見つからないため内蔵データを使用しています',
+        toastResetBuiltin: '内蔵の基準データに戻しました',
+        toastExported: 'data.json テンプレートをダウンロードしました'
+      },
+      zh: {
+        docTitle: '骏台模考・共通测试 大学判定与志愿推荐助手',
+        headerTitle: '骏台模考・共通测试 大学判定与志愿推荐助手',
+        headerBadgeBuiltin: '2026-2027 年度参考基准',
+        headerBadgeRemote: (ver) => `已在线同步 (${ver})`,
+        headerSub: '支持骏台全国模考（笔试描述偏差值）＆ 共通测试 DataNet（1,000分制）换算判定',
+        syncBtn: '数据同步',
+        langToggle: '日本語 / 中文',
+        sampleBtn: '切换样例',
+        wishlistBtn: '我的志愿清单',
+        statHensachi: '折算 骏台偏差值',
+        trackSci: '理科赛道',
+        trackHum: '文科赛道',
+        btnSci: '理科',
+        btnHum: '文科',
+        subMetricPrefix: '折算共测约 ',
+        modeNoteDirect: '按骏台全国模考（笔试）基准计算',
+        modeNoteKyote: '按共通测试得分率（DataNet参考）折算',
+        statA: 'A判定 志愿数（80%+）',
+        statANote: '当前偏差值达到或超过A判定线的参考数',
+        statBC: 'B/C判定 冲刺/稳妥校（约50〜65%）',
+        statBCNote: '距A判定线 -5.4 以内・可逆转射程',
+        unitFaculty: '学部/场次',
+        statTier: '当前实力定位',
+        tierMed: '东大理三・国公立医学部 顶尖区间',
+        tierMedSub: '覆盖顶尖医学与超难关院校・重点强化笔试与面试',
+        tierTop: '东大・京大・一桥・科学大・早庆区间',
+        tierTopSub: '建议“国公立前期 ＋ 早庆分院系日程”组合报考',
+        tierUpper: '旧帝大・早庆・神户・筑波 上游区间',
+        tierUpperSub: '建议冲刺旧帝大＋以MARCH分院系日程保底',
+        tierMid: '地方国公立・MARCH・关关同立 区间',
+        tierMidSub: '建议重共测国公立＋MARCH/关关同立多场次组合',
+        tierBase: '地方国公立・中坚私大 射程区间',
+        tierBaseSub: '夯实共测基础并合理分散2月私立考试日程',
+        sec1Title: '1. 模考与共通测试成绩录入',
+        sec1Desc: '根据输入成绩实时计算 A〜E 五档判定与偏差值差',
+        tabAMain: '模式A：骏台全国模考',
+        tabASub: '笔试偏差值・学科加权',
+        tabBMain: '模式B：共通测试自估分',
+        tabBSub: '1,000分制・DataNet换算',
+        submodeTitle: '录入方式',
+        submodeDesc: '直接输入综合偏差值，或按学科偏差值加权计算',
+        optDirect: '直接输入综合偏差值',
+        optSubject: '按各科偏差值加权计算',
+        directHensachi: '骏台全国模考 综合偏差值',
+        scaleHints: ['45 (中坚私大)', '55 (MARCH/地方国公立)', '65 (早庆/旧帝大)', '75+ (东大/医学部)'],
+        subEng: '英语（偏差值）',
+        subMath: '数学（偏差值）',
+        subJpn: '日语（偏差值）',
+        subSci: '理科（物/化/生 偏差值）',
+        subSoc: '地历・公民（日史/世史/地理）',
+        formulaSci: '※ 理科加权权重：英语(1.0)＋数学(1.2)＋理科(1.2)＋日语(0.6) 加权平均',
+        formulaHum: '※ 文科加权权重：英语(1.2)＋日语(1.1)＋地历公民(1.0)＋数学(0.7) 加权平均',
+        ktBoxTitle: '共通测试 自估分数（1,000分参考）',
+        ratePill: (r) => `得分率 ${r.toFixed(1)}%`,
+        ktJpn: '日语（200分）',
+        ktEng: '英语 R+L（200分）',
+        ktMath: '数学IA・IIBC（200分）',
+        ktSci: '理科（200/100分）',
+        ktSoc: '地历・公民（100/200分）',
+        ktInfo: '情报Ⅰ（100分）',
+        ktTotalPrefix: '总分：',
+        ktTotalSuffix: '/ 1,000分',
+        ktEquivPrefix: '折算 骏台偏差值：',
+        ktNote: '※ 骏台全国模考以论述计算为主且考生群体水平较高，偏差值通常低于普通全统模考。此处按 DataNet 得分率趋势折算参考偏差值。',
+        legendTitle: '合格可能性 五档判定参考（与A判定基准偏差值的差值）：',
+        legendItems: [
+          ['A (80%+)', '±0.0及以上'],
+          ['B (约65%)', '-0.1〜-2.4'],
+          ['C (50%)', '-2.5〜-5.4'],
+          ['D (约35%)', '-5.5〜-8.4'],
+          ['E (20%以下)', '-8.5及以下']
+        ],
+        sec2Title: '2. 自动志愿组合推荐（冲刺・适中・保底）',
+        sec2Badge: '自动生成组合',
+        sec2Desc: '结合当前赛道与折算偏差值，生成冲刺校、适中本命校与保底校搭配方案',
+        addBundle: '+ 一键加入3所志愿',
+        roleStretch: '冲刺校（挑战）',
+        roleTarget: '适中・本命校（实力匹配）',
+        roleSafety: '安全・保底校（稳妥）',
+        aEstPrefix: 'A线: ',
+        inWishBtn: '✓ 已在清单中',
+        addWishBtn: '+ 加入志愿清单',
+        adviceTitle: '报考与日程组合策略建议',
+        adviceHigh: (c, h) => `【${c}・折算偏差值 ${h.toFixed(1)}】建议以国公立前期冲刺/主攻目标为核心，并搭配2月中旬早庆分院系日程（注意 2/15 庆应文与早稻田法、2/16 庆应法与早稻田理工等撞期情况）。2月上旬可先通过东理或MARCH分院系日程锁定保底。`,
+        adviceMid: (c, h) => `【${c}・折算偏差值 ${h.toFixed(1)}】处于旧帝大/难关国公立与早庆、MARCH的交叉区间。MARCH“分院系日程”通常招生名额更多、合格线相对全校统考更友好，建议主攻与保底均优先考虑分院系场次。`,
+        adviceLow: (c, h) => `【${c}・折算偏差值 ${h.toFixed(1)}】建议采用“共测权重较高的国公立前期 ＋ MARCH/关关同立多场次”组合，充分利用2月初（2/1〜2/8前后）的私立场次尽早拿稳保底，减轻后期考试心理压力。`,
+        sec3Title: '3. 主要国公私立大学 合格判定一览',
+        sec3Desc: (cnt) => `支持按院校类型、学科大类、考试日程、判定档位与排序筛选对比（收录${cnt}所大学/学部）`,
+        searchPlaceholder: '搜索大学或学部（如：东京大学、早稻田、顺天堂、医学）...',
+        viewCard: '卡片视图',
+        viewTable: '列表视图',
+        filterType: '院校类型',
+        filterCategory: '学科大类',
+        filterSchedule: '考试日程',
+        filterGrade: '判定筛选',
+        sortBy: '排序方式',
+        typeOpts: [
+          ['all', '全部（国公立・私立）'],
+          ['national', '国公立（国立・公立）'],
+          ['top_private', '早庆・上智・东理'],
+          ['march_kankodorit', 'MARCH・关关同立']
+        ],
+        catOpts: [
+          ['all', '全学科大类'],
+          ['med', '医学・药学类'],
+          ['stem', '理工・情报类'],
+          ['law_econ', '法学・经济・商学类'],
+          ['hum_soc', '文・社会・国际・综合类']
+        ],
+        schedOpts: [
+          ['all', '全部日程'],
+          ['zenki', '国公立・前期日程（2月下旬）'],
+          ['chuki_koki', '国公立・中期/后期日程（3月）'],
+          ['private_ippan', '私立一般入试（2月上旬〜中旬）']
+        ],
+        gradeOpts: [
+          ['all', '显示全部判定（A〜E）'],
+          ['ABC', '可冲刺范围（仅A・B・C）'],
+          ['A', '仅A判定（80%以上）'],
+          ['BC', '挑战/狙击（仅B・C判定）']
+        ],
+        sortOpts: [
+          ['hensachi_desc', '骏台A线偏差值（从高到低）'],
+          ['hensachi_asc', '骏台A线偏差值（从低到高）'],
+          ['diff_desc', '偏差值余量（从高到低）'],
+          ['date_asc', '考试日期（从早到晚）']
+        ],
+        countPrefix: '匹配结果：',
+        countSuffix: '项',
+        matchTrack: '仅显示符合当前所选赛道（理科/文科）的学部',
+        emptyCard: '没有符合当前筛选条件的大学或学部，请调整筛选条件。',
+        emptyTable: '暂无匹配数据',
+        badgeNational: '国公立',
+        badgeTopPrivate: '早庆・上智・东理',
+        badgeMarch: 'MARCH・关关同立',
+        gradeWord: '判定',
+        prob80: '80%以上',
+        prob65: '约65%',
+        prob50: '50%临界',
+        prob35: '约35%',
+        prob20: '20%以下',
+        cardSundaiA: '骏台A线',
+        cardDiff: '偏差值差',
+        cardKyoteA: '共测门槛',
+        examDatePrefix: '参考考期：',
+        registeredBtn: '✓ 已加入',
+        thUniv: '大学・学部',
+        thType: '类型・日程',
+        thSundai: '骏台A线参考',
+        thKyote: '共测门槛参考',
+        thDiff: '偏差值差',
+        thGrade: '判定',
+        thRatio: '二次权重・参考考期',
+        thWish: '清单',
+        tblRegistered: '已加入',
+        tblAdd: '+ 加入',
+        footer1: '※ 本工具的偏差值、共通测试得分率与合格可能性判定均基于骏台全国模考与 DataNet 趋势整理的模拟参考值。',
+        footer2: '实际报考与填报志愿前，请务必以各校最新《募集要项》及大学入试中心、预备校官方发布为准。',
+        drawerTitle: '我的志愿清单（日程冲突检测）',
+        drawerDesc: '自动检测国公立前期不可兼报＆2月私立考期撞期',
+        clearWish: '清空清单',
+        copyWish: '复制志愿方案',
+        wishEmptyDiag: '尚未添加志愿。点击“+ 加入志愿清单”后，将自动检测考试日期冲突与报考梯队平衡。',
+        wishEmptyList: '志愿清单为空',
+        warnZenki: (cnt, names) => `⚠️ <strong>国公立前期不可兼报提醒：</strong>前期日程中共有 ${cnt} 项（${names}）。日本国公立前期日程仅可报考1所大学的1个学部，重复报考将视为无效。`,
+        warnDate: (dt, names) => `⚠️ <strong>私立考试日期撞期（参考 ${dt}）：</strong>${names} 考试日期可能重叠，请结合当年最新募集要项核对安排。`,
+        warnNoSafe: '💡 <strong>保底校提醒：</strong>当前清单中暂无 A 判定（80%以上）院校，建议补充稳妥保底校以分散风险。',
+        wishOk: '✅ 当前志愿清单未发现明显日程冲突，可继续核对具体考试场次与科目。',
+        syncTitle: '网络最新数据同步设置',
+        syncDesc: '填写外部 JSON 数据链接后，家人每次打开都会自动拉取最新偏差值',
+        syncCurrentSource: '当前数据源：',
+        syncSourceBuiltin: (cnt) => `内置基准数据（${cnt}个学部）`,
+        syncSourceRemote: (cnt) => `网络在线数据（${cnt}个学部）`,
+        syncUrlLabel: '自定义 JSON 数据链接（选填 / 留空时默认检查同目录 ./data.json）',
+        syncHint: '※ 在 GitHub 或 Cloudflare 仓库中放入 data.json，或填写公开的 JSON 直链，家人手机每次打开都会自动刷新最新分数线（若断网或未配置则自动使用内置数据兜底）。',
+        exportJsonBtn: '导出当前数据为 data.json',
+        resetDataBtn: '恢复内置数据',
+        saveSyncBtn: '保存并立即同步',
+        toastAdded: (name) => `已将“${name}”加入志愿清单`,
+        toastRemoved: (name) => `已从志愿清单移除“${name}”`,
+        toastBundleAdded: (cnt) => `已将 ${cnt} 所推荐院校加入志愿清单`,
+        toastBundleExists: '推荐院校均已在志愿清单中',
+        toastCleared: '已清空志愿清单',
+        toastCopyEmpty: '志愿清单为空，无法复制',
+        toastCopied: '已复制志愿方案到剪贴板',
+        toastSample: (name) => `已载入样例“${name}”`,
+        toastLang: '已切换为简体中文界面',
+        toastSyncSuccess: (cnt) => `已从网络同步最新数据（共 ${cnt} 个学部）`,
+        toastSyncFallback: '未检测到外部数据源，已使用内置基准数据',
+        toastResetBuiltin: '已恢复为内置基准数据',
+        toastExported: '已生成并下载 data.json 模板文件'
+      }
+    };
+
+    function getUnivName(u) {
+      return state.lang === 'zh' ? (u.univZh || u.univ) : u.univ;
+    }
+
+    function getFacultyName(u) {
+      return state.lang === 'zh' ? (u.facultyZh || u.faculty) : u.faculty;
+    }
+
+    function getScheduleText(u) {
+      return state.lang === 'zh' ? (u.scheduleLabelZh || u.scheduleLabel) : u.scheduleLabel;
+    }
+
+    function getRatioText(u) {
+      return state.lang === 'zh' ? (u.ratioNoteZh || u.ratioNote) : u.ratioNote;
+    }
+
+    function t(key, ...args) {
+      const pack = I18N[state.lang] || I18N.ja;
+      const val = pack[key];
+      return typeof val === 'function' ? val(...args) : val;
+    }
+
+    /**
+     * アプリケーション状態（ローカル保存対応）
+     */
+    const state = {
+      lang: 'ja',                // 'ja' (日本語) | 'zh' (中文)
+      track: 'science',          // 'science' (理系) | 'humanities' (文系)
+      inputMode: 'hensachi',     // 'hensachi' | 'kyote'
+      hensachiSubmode: 'direct', // 'direct' | 'subject'
+      effectiveHensachi: 63.5,
+      effectiveKyoteRate: 81.2,
+      listView: 'card',          // 'card' | 'table'
+      wishlist: ['todai-ri1', 'keio-sci', 'tus-sci'],
+      sampleIdx: 0,
+      currentRecommendedIds: [],
+      isRemoteData: false,
+      dataVersionLabel: '',
+      lastSyncTime: ''
+    };
+
+    const SAMPLE_PROFILES = [
+      { name: '東大・早慶 理系チャレンジ型', nameZh: '东大・早庆 理科冲刺型', track: 'science', mode: 'hensachi', hensachi: 64.5, kyote: [158, 172, 174, 168, 82, 84] },
+      { name: '早慶・一橋 文系バランス型', nameZh: '早庆・一桥 文科均衡型', track: 'humanities', mode: 'hensachi', hensachi: 63.0, kyote: [168, 174, 152, 78, 164, 80] },
+      { name: '旧帝大・MARCH 理系堅実型', nameZh: '旧帝大・MARCH 理科稳健型', track: 'science', mode: 'hensachi', hensachi: 57.5, kyote: [142, 154, 152, 148, 72, 76] },
+      { name: '関関同立・MARCH 文系共テ活用型', nameZh: '关关同立・MARCH 文科共测利用型', track: 'humanities', mode: 'kyote', hensachi: 56.5, kyote: [162, 166, 134, 74, 156, 78] },
+      { name: '国公立・私立 医学部最難関型', nameZh: '国公立・私立 医学部顶尖型', track: 'science', mode: 'hensachi', hensachi: 71.5, kyote: [176, 186, 188, 184, 88, 90] }
+    ];
+
+    /**
+     * PWA（添加到主屏幕图标与清单动态生成）
+     */
+    function initPWAAssets() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        // 渐变深蓝背景
+        const grad = ctx.createLinearGradient(0, 0, 512, 512);
+        grad.addColorStop(0, '#0b1e3b');
+        grad.addColorStop(1, '#1d4ed8');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // 内边框装饰
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 14;
+        ctx.strokeRect(28, 28, 456, 456);
+
+        // 中心「駿」字图标
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 260px "Noto Sans JP", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('駿', 256, 266);
+
+        const iconDataUrl = canvas.toDataURL('image/png');
+        document.getElementById('dynamic-apple-icon').href = iconDataUrl;
+        document.getElementById('dynamic-favicon').href = iconDataUrl;
+
+        const manifestObj = {
+          name: '駿台模試・共通テスト 大学判定レコメンダー',
+          short_name: '駿台判定',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#f8fafc',
+          theme_color: '#0b1e3b',
+          icons: [
+            {
+              src: iconDataUrl,
+              sizes: '512x512',
+              type: 'image/png'
+            }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        document.getElementById('dynamic-manifest').href = URL.createObjectURL(blob);
+      } catch (e) {
+        console.warn('PWA icon init skipped:', e);
+      }
+    }
+
+    /**
+     * 本地存储与网络最新数据同步
+     */
+    function saveUserState() {
+      try {
+        const payload = {
+          lang: state.lang,
+          track: state.track,
+          inputMode: state.inputMode,
+          hensachiSubmode: state.hensachiSubmode,
+          directHensachi: document.getElementById('input-direct-hensachi').value,
+          subEng: document.getElementById('sub-eng').value,
+          subMath: document.getElementById('sub-math').value,
+          subJpn: document.getElementById('sub-jpn').value,
+          subSci: document.getElementById('sub-sci').value,
+          subSoc: document.getElementById('sub-soc').value,
+          ktJpn: document.getElementById('kt-jpn').value,
+          ktEng: document.getElementById('kt-eng').value,
+          ktMath: document.getElementById('kt-math').value,
+          ktSci: document.getElementById('kt-sci').value,
+          ktSoc: document.getElementById('kt-soc').value,
+          ktInfo: document.getElementById('kt-info').value,
+          wishlist: state.wishlist
+        };
+        localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(payload));
+      } catch (e) {
+        console.warn('Save state failed:', e);
+      }
+    }
+
+    function restoreUserState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.STATE);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved.lang) state.lang = saved.lang;
+        if (saved.track) state.track = saved.track;
+        if (saved.inputMode) state.inputMode = saved.inputMode;
+        if (saved.hensachiSubmode) state.hensachiSubmode = saved.hensachiSubmode;
+        if (Array.isArray(saved.wishlist)) state.wishlist = saved.wishlist;
+
+        if (saved.directHensachi) {
+          document.getElementById('input-direct-hensachi').value = saved.directHensachi;
+          document.getElementById('slider-direct-hensachi').value = saved.directHensachi;
+        }
+        if (saved.subEng) document.getElementById('sub-eng').value = saved.subEng;
+        if (saved.subMath) document.getElementById('sub-math').value = saved.subMath;
+        if (saved.subJpn) document.getElementById('sub-jpn').value = saved.subJpn;
+        if (saved.subSci) document.getElementById('sub-sci').value = saved.subSci;
+        if (saved.subSoc) document.getElementById('sub-soc').value = saved.subSoc;
+
+        if (saved.ktJpn) document.getElementById('kt-jpn').value = saved.ktJpn;
+        if (saved.ktEng) document.getElementById('kt-eng').value = saved.ktEng;
+        if (saved.ktMath) document.getElementById('kt-math').value = saved.ktMath;
+        if (saved.ktSci) document.getElementById('kt-sci').value = saved.ktSci;
+        if (saved.ktSoc) document.getElementById('kt-soc').value = saved.ktSoc;
+        if (saved.ktInfo) document.getElementById('kt-info').value = saved.ktInfo;
+
+        document.getElementById('hensachi-submode').value = state.hensachiSubmode;
+      } catch (e) {
+        console.warn('Restore state failed:', e);
+      }
+    }
+
+    function toggleSyncModal() {
+      const overlay = document.getElementById('sync-modal-overlay');
+      const isHidden = overlay.classList.contains('hidden');
+      if (isHidden) {
+        document.getElementById('input-remote-data-url').value = localStorage.getItem(STORAGE_KEYS.REMOTE_URL) || '';
+        updateSyncStatusUI();
+        overlay.classList.remove('hidden');
+      } else {
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function updateSyncStatusUI() {
+      const badge = document.getElementById('header-data-badge');
+      const dot = document.getElementById('sync-status-dot');
+      const srcBadge = document.getElementById('sync-source-badge');
+      const lastUpdatedEl = document.getElementById('sync-last-updated');
+      const sec3Desc = document.getElementById('label-sec3-desc');
+
+      if (sec3Desc) {
+        sec3Desc.textContent = t('sec3Desc', UNIVERSITY_DB.length);
+      }
+
+      if (state.isRemoteData) {
+        badge.textContent = t('headerBadgeRemote', state.dataVersionLabel || 'LIVE');
+        badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        if (srcBadge) {
+          srcBadge.textContent = t('syncSourceRemote', UNIVERSITY_DB.length);
+          srcBadge.className = 'px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800';
+        }
+        if (lastUpdatedEl) {
+          lastUpdatedEl.textContent = state.lang === 'zh'
+            ? `最近同步时间：${state.lastSyncTime}`
+            : `最終同期時刻：${state.lastSyncTime}`;
+        }
+      } else {
+        badge.textContent = t('headerBadgeBuiltin');
+        badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-200 border border-blue-400/30';
+        dot.className = 'w-2 h-2 rounded-full bg-sky-400';
+        if (srcBadge) {
+          srcBadge.textContent = t('syncSourceBuiltin', UNIVERSITY_DB.length);
+          srcBadge.className = 'px-2 py-0.5 rounded-full font-bold bg-blue-100 text-blue-800';
+        }
+        if (lastUpdatedEl) {
+          lastUpdatedEl.textContent = state.lang === 'zh'
+            ? '当前状态：使用内置基准数据（可在上方配置网络 JSON 实时同步）'
+            : '現在状態：内蔵基準データを使用中（上の欄に外部 JSON URL を設定可能）';
+        }
+      }
+    }
+
+    async function fetchRemoteDatabase(customUrl, silent = true) {
+      // 支持通过URL参数 ?data=https://... 分享给家人一键加载指定数据源
+      const params = new URLSearchParams(window.location.search);
+      const queryDataUrl = params.get('data');
+      const savedUrl = localStorage.getItem(STORAGE_KEYS.REMOTE_URL);
+      const targetUrl = (customUrl !== undefined ? customUrl : (queryDataUrl || savedUrl || './data.json')).trim();
+
+      if (!targetUrl) return false;
+
+      try {
+        const sep = targetUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${targetUrl}${sep}_t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+
+        const list = Array.isArray(json) ? json : (Array.isArray(json.universities) ? json.universities : null);
+        if (!list || list.length === 0) throw new Error('Invalid JSON schema');
+
+        UNIVERSITY_DB = list;
+        state.isRemoteData = true;
+        state.dataVersionLabel = json.updatedAt || json.version || new Date().toLocaleDateString();
+        state.lastSyncTime = new Date().toLocaleString();
+
+        localStorage.setItem(STORAGE_KEYS.CACHED_DB, JSON.stringify({
+          universities: list,
+          version: state.dataVersionLabel,
+          time: state.lastSyncTime
+        }));
+
+        updateSyncStatusUI();
+        recalculateAll();
+        if (!silent) showToast(t('toastSyncSuccess', list.length));
+        return true;
+      } catch (err) {
+        // 若本次网络失败，尝试读取上次缓存的远程数据，否则回退内置数据
+        const cachedRaw = localStorage.getItem(STORAGE_KEYS.CACHED_DB);
+        if (cachedRaw && !customUrl) {
+          try {
+            const cached = JSON.parse(cachedRaw);
+            if (Array.isArray(cached.universities) && cached.universities.length > 0) {
+              UNIVERSITY_DB = cached.universities;
+              state.isRemoteData = true;
+              state.dataVersionLabel = cached.version || 'CACHED';
+              state.lastSyncTime = cached.time || '-';
+              updateSyncStatusUI();
+              recalculateAll();
+              return true;
+            }
+          } catch (_) {}
+        }
+        updateSyncStatusUI();
+        if (!silent) showToast(t('toastSyncFallback'));
+        return false;
+      }
+    }
+
+    async function saveAndFetchRemoteData() {
+      const url = document.getElementById('input-remote-data-url').value.trim();
+      if (url) {
+        localStorage.setItem(STORAGE_KEYS.REMOTE_URL, url);
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.REMOTE_URL);
+      }
+      await fetchRemoteDatabase(url || './data.json', false);
+    }
+
+    function resetToBuiltInData() {
+      localStorage.removeItem(STORAGE_KEYS.REMOTE_URL);
+      localStorage.removeItem(STORAGE_KEYS.CACHED_DB);
+      document.getElementById('input-remote-data-url').value = '';
+      UNIVERSITY_DB = [...BUILTIN_UNIVERSITY_DB];
+      state.isRemoteData = false;
+      state.dataVersionLabel = '';
+      state.lastSyncTime = '';
+      updateSyncStatusUI();
+      recalculateAll();
+      showToast(t('toastResetBuiltin'));
+    }
+
+    function exportCurrentDataJson() {
+      const exportPayload = {
+        version: new Date().toISOString().slice(0, 10),
+        updatedAt: new Date().toISOString().slice(0, 10),
+        note: '将该文件上传至 GitHub/Cloudflare 仓库根目录并命名为 data.json，网页即可自动拉取最新偏差值',
+        universities: UNIVERSITY_DB
+      };
+      const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'data.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(t('toastExported'));
+    }
+
+    function populateSelectOptions(selectId, optionsList, currentVal) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      sel.innerHTML = optionsList.map(([val, label]) => `<option value="${val}">${label}</option>`).join('');
+      if (currentVal && optionsList.some(([v]) => v === currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
+    function applyLanguageUI() {
+      const isZh = state.lang === 'zh';
+      document.documentElement.lang = isZh ? 'zh-CN' : 'ja';
+      document.title = t('docTitle');
+
+      document.querySelector('header h1').textContent = t('headerTitle');
+      document.querySelector('header p').textContent = t('headerSub');
+      document.getElementById('label-sync-btn').textContent = t('syncBtn');
+      document.getElementById('lang-toggle-label').textContent = t('langToggle');
+      document.getElementById('label-sample').textContent = t('sampleBtn');
+      document.getElementById('label-wishlist').textContent = t('wishlistBtn');
+
+      document.getElementById('label-stat-hensachi').textContent = t('statHensachi');
+      document.getElementById('btn-track-sci').textContent = t('btnSci');
+      document.getElementById('btn-track-hum').textContent = t('btnHum');
+      document.getElementById('label-stat-a').textContent = t('statA');
+      document.getElementById('label-stat-a-note').textContent = t('statANote');
+      document.getElementById('label-stat-bc').textContent = t('statBC');
+      document.getElementById('label-stat-bc-note').textContent = t('statBCNote');
+      document.getElementById('label-unit-faculty').textContent = t('unitFaculty');
+      document.getElementById('label-unit-faculty-bc').textContent = t('unitFaculty');
+      document.getElementById('label-stat-tier').textContent = t('statTier');
+
+      document.getElementById('label-sec1-title').textContent = t('sec1Title');
+      document.getElementById('label-sec1-desc').textContent = t('sec1Desc');
+      document.getElementById('label-tab-a-main').textContent = t('tabAMain');
+      document.getElementById('label-tab-a-sub').textContent = t('tabASub');
+      document.getElementById('label-tab-b-main').textContent = t('tabBMain');
+      document.getElementById('label-tab-b-sub').textContent = t('tabBSub');
+
+      document.getElementById('label-submode-title').textContent = t('submodeTitle');
+      document.getElementById('label-submode-desc').textContent = t('submodeDesc');
+      document.getElementById('opt-submode-direct').textContent = t('optDirect');
+      document.getElementById('opt-submode-subject').textContent = t('optSubject');
+      document.getElementById('label-direct-hensachi').textContent = t('directHensachi');
+
+      const hints = t('scaleHints');
+      document.getElementById('label-scale-hints').innerHTML = hints.map(h => `<span>${h}</span>`).join('');
+
+      document.getElementById('label-sub-eng').textContent = t('subEng');
+      document.getElementById('label-sub-math').textContent = t('subMath');
+      document.getElementById('label-sub-jpn').textContent = t('subJpn');
+      document.getElementById('label-sub-sci').textContent = t('subSci');
+      document.getElementById('label-sub-soc').textContent = t('subSoc');
+      document.getElementById('subject-weight-formula').textContent = state.track === 'science' ? t('formulaSci') : t('formulaHum');
+
+      document.getElementById('label-kt-box-title').textContent = t('ktBoxTitle');
+      document.getElementById('label-kt-jpn').textContent = t('ktJpn');
+      document.getElementById('label-kt-eng').textContent = t('ktEng');
+      document.getElementById('label-kt-math').textContent = t('ktMath');
+      document.getElementById('label-kt-sci').textContent = t('ktSci');
+      document.getElementById('label-kt-soc').textContent = t('ktSoc');
+      document.getElementById('label-kt-info').textContent = t('ktInfo');
+      document.getElementById('label-kt-total-prefix').textContent = t('ktTotalPrefix');
+      document.getElementById('label-kt-total-suffix').textContent = t('ktTotalSuffix');
+      document.getElementById('label-kt-equiv-prefix').textContent = t('ktEquivPrefix');
+      document.getElementById('label-kt-note').textContent = t('ktNote');
+
+      document.getElementById('label-legend-title').textContent = t('legendTitle');
+      const badgeClasses = ['grade-badge-A', 'grade-badge-B', 'grade-badge-C', 'grade-badge-D', 'grade-badge-E'];
+      document.getElementById('legend-grade-grid').innerHTML = t('legendItems').map(([top, bot], idx) => `
+        <div class="rounded-lg py-1 ${badgeClasses[idx]} font-bold">${top}<br><span class="text-[10px] font-normal">${bot}</span></div>
+      `).join('');
+
+      document.getElementById('label-sec2-title').textContent = t('sec2Title');
+      document.getElementById('label-sec2-badge').textContent = t('sec2Badge');
+      document.getElementById('label-sec2-desc').textContent = t('sec2Desc');
+      document.getElementById('btn-add-bundle').textContent = t('addBundle');
+      document.getElementById('label-advice-title').textContent = t('adviceTitle');
+
+      document.getElementById('label-sec3-title').textContent = t('sec3Title');
+      document.getElementById('label-sec3-desc').textContent = t('sec3Desc', UNIVERSITY_DB.length);
+      document.getElementById('search-keyword').placeholder = t('searchPlaceholder');
+      document.getElementById('view-btn-card').textContent = t('viewCard');
+      document.getElementById('view-btn-table').textContent = t('viewTable');
+
+      document.getElementById('label-filter-type').textContent = t('filterType');
+      document.getElementById('label-filter-category').textContent = t('filterCategory');
+      document.getElementById('label-filter-schedule').textContent = t('filterSchedule');
+      document.getElementById('label-filter-grade').textContent = t('filterGrade');
+      document.getElementById('label-sort-by').textContent = t('sortBy');
+
+      populateSelectOptions('filter-type', t('typeOpts'), document.getElementById('filter-type').value);
+      populateSelectOptions('filter-category', t('catOpts'), document.getElementById('filter-category').value);
+      populateSelectOptions('filter-schedule', t('schedOpts'), document.getElementById('filter-schedule').value);
+      populateSelectOptions('filter-grade', t('gradeOpts'), document.getElementById('filter-grade').value);
+      populateSelectOptions('sort-by', t('sortOpts'), document.getElementById('sort-by').value);
+
+      document.getElementById('label-count-prefix').textContent = t('countPrefix');
+      document.getElementById('label-count-suffix').textContent = t('countSuffix');
+      document.getElementById('label-match-track').textContent = t('matchTrack');
+
+      document.getElementById('th-univ').textContent = t('thUniv');
+      document.getElementById('th-type').textContent = t('thType');
+      document.getElementById('th-sundai').textContent = t('thSundai');
+      document.getElementById('th-kyote').textContent = t('thKyote');
+      document.getElementById('th-diff').textContent = t('thDiff');
+      document.getElementById('th-grade').textContent = t('thGrade');
+      document.getElementById('th-ratio').textContent = t('thRatio');
+      document.getElementById('th-wish').textContent = t('thWish');
+
+      document.getElementById('label-footer-1').textContent = t('footer1');
+      document.getElementById('label-footer-2').textContent = t('footer2');
+
+      document.getElementById('label-drawer-title').textContent = t('drawerTitle');
+      document.getElementById('label-drawer-desc').textContent = t('drawerDesc');
+      document.getElementById('btn-clear-wish').textContent = t('clearWish');
+      document.getElementById('btn-copy-wish').textContent = t('copyWish');
+
+      document.getElementById('label-sync-title').textContent = t('syncTitle');
+      document.getElementById('label-sync-desc').textContent = t('syncDesc');
+      document.getElementById('label-sync-current-source').textContent = t('syncCurrentSource');
+      document.getElementById('label-sync-url').textContent = t('syncUrlLabel');
+      document.getElementById('label-sync-hint').textContent = t('syncHint');
+      document.getElementById('btn-export-json').textContent = t('exportJsonBtn');
+      document.getElementById('btn-reset-data').textContent = t('resetDataBtn');
+      document.getElementById('btn-save-sync').textContent = t('saveSyncBtn');
+
+      updateSyncStatusUI();
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'ja' ? 'zh' : 'ja';
+      applyLanguageUI();
+      recalculateAll();
+      showToast(t('toastLang'));
+    }
+
+    /**
+     * 換算・判定ロジック
+     */
+    function kyoteRateToSundaiHensachi(rate) {
+      let h;
+      if (rate >= 87) {
+        h = 68 + (rate - 87) * 1.8;
+      } else if (rate >= 78) {
+        h = 59 + (rate - 78) * 1.0;
+      } else if (rate >= 70) {
+        h = 50 + (rate - 70) * 1.125;
+      } else {
+        h = 43 + (rate - 60) * 0.7;
+      }
+      return Math.max(35, Math.min(82, Number(h.toFixed(1))));
+    }
+
+    function sundaiHensachiToKyoteRate(h) {
+      let r;
+      if (h >= 68) {
+        r = 87 + (h - 68) / 1.8;
+      } else if (h >= 59) {
+        r = 78 + (h - 59) / 1.0;
+      } else if (h >= 50) {
+        r = 70 + (h - 50) / 1.125;
+      } else {
+        r = 60 + (h - 43) / 0.7;
+      }
+      return Math.max(45, Math.min(98, Number(r.toFixed(1))));
+    }
+
+    function evaluateUniversity(item) {
+      const diff = Number((state.effectiveHensachi - item.sundaiA).toFixed(1));
+      let grade = 'E';
+      let prob = t('prob20');
+
+      if (diff >= 0) {
+        grade = 'A';
+        prob = t('prob80');
+      } else if (diff >= -2.4) {
+        grade = 'B';
+        prob = t('prob65');
+      } else if (diff >= -5.4) {
+        grade = 'C';
+        prob = t('prob50');
+      } else if (diff >= -8.4) {
+        grade = 'D';
+        prob = t('prob35');
+      }
+
+      const diffText = diff >= 0 ? `+${diff.toFixed(1)}` : `${diff.toFixed(1)}`;
+      return { grade, prob, diff, diffText };
+    }
+
+    function getTypeBadge(type) {
+      if (type === 'national') {
+        return `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">${t('badgeNational')}</span>`;
+      }
+      if (type === 'top_private') {
+        return `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">${t('badgeTopPrivate')}</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200">${t('badgeMarch')}</span>`;
+    }
+
+    /**
+     * 入力ハンドラ＆再計算
+     */
+    function setTrack(track) {
+      state.track = track;
+      const btnSci = document.getElementById('btn-track-sci');
+      const btnHum = document.getElementById('btn-track-hum');
+      const wrapSci = document.getElementById('wrap-sub-sci');
+      const wrapSoc = document.getElementById('wrap-sub-soc');
+      const formulaText = document.getElementById('subject-weight-formula');
+      const indicator = document.getElementById('track-indicator');
+
+      if (track === 'science') {
+        btnSci.classList.add('tab-active');
+        btnSci.classList.remove('text-slate-600');
+        btnHum.classList.remove('tab-active');
+        btnHum.classList.add('text-slate-600');
+        wrapSci.classList.remove('hidden');
+        wrapSoc.classList.add('hidden');
+        formulaText.textContent = t('formulaSci');
+        indicator.textContent = t('trackSci');
+      } else {
+        btnHum.classList.add('tab-active');
+        btnHum.classList.remove('text-slate-600');
+        btnSci.classList.remove('tab-active');
+        btnSci.classList.add('text-slate-600');
+        wrapSci.classList.add('hidden');
+        wrapSoc.classList.remove('hidden');
+        formulaText.textContent = t('formulaHum');
+        indicator.textContent = t('trackHum');
+      }
+      recalculateAll();
+    }
+
+    function switchInputMode(mode) {
+      state.inputMode = mode;
+      const tabA = document.getElementById('tab-mode-a');
+      const tabB = document.getElementById('tab-mode-b');
+      const panelA = document.getElementById('panel-mode-a');
+      const panelB = document.getElementById('panel-mode-b');
+
+      if (mode === 'hensachi') {
+        tabA.classList.add('tab-active');
+        tabA.classList.remove('text-slate-600');
+        tabB.classList.remove('tab-active');
+        tabB.classList.add('text-slate-600');
+        panelA.classList.remove('hidden');
+        panelB.classList.add('hidden');
+      } else {
+        tabB.classList.add('tab-active');
+        tabB.classList.remove('text-slate-600');
+        tabA.classList.remove('tab-active');
+        tabA.classList.add('text-slate-600');
+        panelB.classList.remove('hidden');
+        panelA.classList.add('hidden');
+      }
+      recalculateAll();
+    }
+
+    function toggleHensachiSubmode() {
+      state.hensachiSubmode = document.getElementById('hensachi-submode').value;
+      const directBox = document.getElementById('hensachi-direct-box');
+      const subjectBox = document.getElementById('hensachi-subject-box');
+      if (state.hensachiSubmode === 'direct') {
+        directBox.classList.remove('hidden');
+        subjectBox.classList.add('hidden');
+      } else {
+        directBox.classList.add('hidden');
+        subjectBox.classList.remove('hidden');
+      }
+      recalculateAll();
+    }
+
+    function syncInputFromSlider(type) {
+      if (type === 'direct') {
+        const val = parseFloat(document.getElementById('slider-direct-hensachi').value);
+        document.getElementById('input-direct-hensachi').value = val.toFixed(1);
+        recalculateAll();
+      }
+    }
+
+    function syncSliderFromInput(type) {
+      if (type === 'direct') {
+        let val = parseFloat(document.getElementById('input-direct-hensachi').value);
+        if (isNaN(val)) return;
+        val = Math.max(35, Math.min(85, val));
+        document.getElementById('slider-direct-hensachi').value = val;
+        recalculateAll();
+      }
+    }
+
+    function recalculateAll() {
+      if (state.inputMode === 'hensachi') {
+        if (state.hensachiSubmode === 'direct') {
+          const val = parseFloat(document.getElementById('input-direct-hensachi').value) || 60.0;
+          state.effectiveHensachi = Number(val.toFixed(1));
+        } else {
+          const eng = parseFloat(document.getElementById('sub-eng').value) || 55;
+          const math = parseFloat(document.getElementById('sub-math').value) || 55;
+          const jpn = parseFloat(document.getElementById('sub-jpn').value) || 55;
+          if (state.track === 'science') {
+            const sci = parseFloat(document.getElementById('sub-sci').value) || 55;
+            state.effectiveHensachi = Number(((eng * 1.0 + math * 1.2 + sci * 1.2 + jpn * 0.6) / 4.0).toFixed(1));
+          } else {
+            const soc = parseFloat(document.getElementById('sub-soc').value) || 55;
+            state.effectiveHensachi = Number(((eng * 1.2 + jpn * 1.1 + soc * 1.0 + math * 0.7) / 4.0).toFixed(1));
+          }
+        }
+        state.effectiveKyoteRate = sundaiHensachiToKyoteRate(state.effectiveHensachi);
+        document.getElementById('stat-mode-note').textContent = t('modeNoteDirect');
+      } else {
+        const jpn = Math.min(200, Math.max(0, parseFloat(document.getElementById('kt-jpn').value) || 0));
+        const eng = Math.min(200, Math.max(0, parseFloat(document.getElementById('kt-eng').value) || 0));
+        const math = Math.min(200, Math.max(0, parseFloat(document.getElementById('kt-math').value) || 0));
+        const sci = Math.min(200, Math.max(0, parseFloat(document.getElementById('kt-sci').value) || 0));
+        const soc = Math.min(200, Math.max(0, parseFloat(document.getElementById('kt-soc').value) || 0));
+        const info = Math.min(100, Math.max(0, parseFloat(document.getElementById('kt-info').value) || 0));
+
+        const total = jpn + eng + math + sci + soc + info;
+        const rate = Number(((total / 1000) * 100).toFixed(1));
+        state.effectiveKyoteRate = rate;
+        state.effectiveHensachi = kyoteRateToSundaiHensachi(rate);
+
+        document.getElementById('kt-total-score').textContent = total.toLocaleString();
+        document.getElementById('kt-equiv-hensachi').textContent = state.effectiveHensachi.toFixed(1);
+        document.getElementById('kyote-rate-pill').textContent = t('ratePill', rate);
+        document.getElementById('stat-mode-note').textContent = t('modeNoteKyote');
+      }
+
+      saveUserState();
+      updateTopOverview();
+      generateRecommendations();
+      renderUniversityList();
+      renderWishlist();
+    }
+
+    /**
+     * サマリー更新＆自動組み合わせ推薦
+     */
+    function updateTopOverview() {
+      const h = state.effectiveHensachi;
+      document.getElementById('stat-current-hensachi').textContent = h.toFixed(1);
+      document.getElementById('stat-sub-metric').textContent = `${t('subMetricPrefix')}${state.effectiveKyoteRate.toFixed(1)}%`;
+
+      const trackItems = UNIVERSITY_DB.filter(u => u.track.includes(state.track));
+      let countA = 0;
+      let countBC = 0;
+      trackItems.forEach(u => {
+        const ev = evaluateUniversity(u);
+        if (ev.grade === 'A') countA++;
+        if (ev.grade === 'B' || ev.grade === 'C') countBC++;
+      });
+
+      document.getElementById('stat-count-a').textContent = countA;
+      document.getElementById('stat-count-bc').textContent = countBC;
+
+      let tierLabel = t('tierBase');
+      let tierSub = t('tierBaseSub');
+      if (h >= 71.0) {
+        tierLabel = t('tierMed');
+        tierSub = t('tierMedSub');
+      } else if (h >= 64.0) {
+        tierLabel = t('tierTop');
+        tierSub = t('tierTopSub');
+      } else if (h >= 59.0) {
+        tierLabel = t('tierUpper');
+        tierSub = t('tierUpperSub');
+      } else if (h >= 55.0) {
+        tierLabel = t('tierMid');
+        tierSub = t('tierMidSub');
+      }
+      document.getElementById('stat-tier-label').textContent = tierLabel;
+      document.getElementById('stat-tier-sub').textContent = tierSub;
+    }
+
+    function generateRecommendations() {
+      const h = state.effectiveHensachi;
+      const candidates = UNIVERSITY_DB.filter(u => u.track.includes(state.track)).map(u => ({
+        ...u,
+        eval: evaluateUniversity(u)
+      }));
+
+      let stretch = candidates
+        .filter(c => c.eval.diff >= -4.8 && c.eval.diff <= -0.5)
+        .sort((a, b) => b.sundaiA - a.sundaiA)[0];
+      if (!stretch) {
+        stretch = [...candidates].sort((a, b) => Math.abs((b.sundaiA - h) - 2.5) - Math.abs((a.sundaiA - h) - 2.5))[0];
+      }
+
+      let target = candidates
+        .filter(c => c.id !== stretch?.id && c.eval.diff >= -1.5 && c.eval.diff <= 2.5)
+        .sort((a, b) => {
+          const bonusA = (stretch && a.type !== stretch.type) ? 2 : 0;
+          const bonusB = (stretch && b.type !== stretch.type) ? 2 : 0;
+          return (b.sundaiA + bonusB) - (a.sundaiA + bonusA);
+        })[0];
+      if (!target) {
+        target = candidates.find(c => c.id !== stretch?.id && c.eval.diff >= -2.5) || candidates[1];
+      }
+
+      let safety = candidates
+        .filter(c =>
+          c.id !== stretch?.id &&
+          c.id !== target?.id &&
+          c.eval.diff >= 3.0 &&
+          c.examDate !== target?.examDate
+        )
+        .sort((a, b) => {
+          const privA = a.type !== 'national' ? 3 : 0;
+          const privB = b.type !== 'national' ? 3 : 0;
+          return (b.sundaiA + privB) - (a.sundaiA + privA);
+        })[0];
+      if (!safety) {
+        safety = candidates
+          .filter(c => c.id !== stretch?.id && c.id !== target?.id)
+          .sort((a, b) => a.sundaiA - b.sundaiA)[0];
+      }
+
+      const bundle = [
+        { role: t('roleStretch'), badgeColor: 'bg-amber-500 text-white', item: stretch },
+        { role: t('roleTarget'), badgeColor: 'bg-blue-600 text-white', item: target },
+        { role: t('roleSafety'), badgeColor: 'bg-emerald-600 text-white', item: safety }
+      ].filter(b => b.item);
+
+      state.currentRecommendedIds = bundle.map(b => b.item.id);
+
+      const container = document.getElementById('recommendation-cards');
+      container.innerHTML = bundle.map(({ role, badgeColor, item }) => {
+        const ev = item.eval;
+        const inWish = state.wishlist.includes(item.id);
+        return `
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 flex flex-col justify-between hover:border-blue-300 transition">
+            <div>
+              <div class="flex items-center justify-between gap-1 mb-2">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${badgeColor}">${role}</span>
+                <span class="text-xs font-extrabold px-2 py-0.5 rounded-md grade-badge-${ev.grade}">${ev.grade}${t('gradeWord')} (${ev.diffText})</span>
+              </div>
+              <div class="font-bold text-slate-900 text-sm">${getUnivName(item)}</div>
+              <div class="text-xs font-semibold text-sundai-800">${getFacultyName(item)}</div>
+              <div class="mt-2 flex flex-wrap gap-1 text-[10px] text-slate-600">
+                <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200">${getScheduleText(item)}</span>
+                <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200">${t('aEstPrefix')}${item.sundaiA.toFixed(1)}</span>
+              </div>
+              <p class="mt-2 text-[11px] text-slate-500 line-clamp-2">${getRatioText(item)}</p>
+            </div>
+            <button onclick="toggleWishlistItem('${item.id}')" class="mt-3 w-full py-1.5 rounded-lg text-xs font-bold transition ${inWish ? 'bg-slate-200 text-slate-700' : 'bg-white hover:bg-blue-50 text-sundai-700 border border-blue-200'}">
+              ${inWish ? t('inWishBtn') : t('addWishBtn')}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const adviceEl = document.getElementById('strategy-advice-text');
+      const courseLabel = state.track === 'science' ? t('btnSci') : t('btnHum');
+      if (h >= 64.0) {
+        adviceEl.textContent = t('adviceHigh', courseLabel, h);
+      } else if (h >= 58.0) {
+        adviceEl.textContent = t('adviceMid', courseLabel, h);
+      } else {
+        adviceEl.textContent = t('adviceLow', courseLabel, h);
+      }
+    }
+
+    /**
+     * 大学一覧レンダリング
+     */
+    function switchListView(view) {
+      state.listView = view;
+      const btnCard = document.getElementById('view-btn-card');
+      const btnTable = document.getElementById('view-btn-table');
+      const grid = document.getElementById('university-cards-grid');
+      const tableWrap = document.getElementById('university-table-wrap');
+
+      if (view === 'card') {
+        btnCard.classList.add('tab-active');
+        btnCard.classList.remove('text-slate-600');
+        btnTable.classList.remove('tab-active');
+        btnTable.classList.add('text-slate-600');
+        grid.classList.remove('hidden');
+        tableWrap.classList.add('hidden');
+      } else {
+        btnTable.classList.add('tab-active');
+        btnTable.classList.remove('text-slate-600');
+        btnCard.classList.remove('tab-active');
+        btnCard.classList.add('text-slate-600');
+        grid.classList.add('hidden');
+        tableWrap.classList.remove('hidden');
+      }
+      renderUniversityList();
+    }
+
+    function renderUniversityList() {
+      const fType = document.getElementById('filter-type').value;
+      const fCat = document.getElementById('filter-category').value;
+      const fSched = document.getElementById('filter-schedule').value;
+      const fGrade = document.getElementById('filter-grade').value;
+      const sortBy = document.getElementById('sort-by').value;
+      const matchTrack = document.getElementById('filter-match-track').checked;
+      const keyword = document.getElementById('search-keyword').value.trim().toLowerCase();
+
+      const results = UNIVERSITY_DB
+        .map(u => ({ ...u, eval: evaluateUniversity(u) }))
+        .filter(u => {
+          if (matchTrack && !u.track.includes(state.track)) return false;
+          if (fType !== 'all' && u.type !== fType) return false;
+          if (fCat !== 'all' && u.category !== fCat) return false;
+          if (fSched !== 'all' && u.schedule !== fSched) return false;
+          if (fGrade === 'ABC' && !['A', 'B', 'C'].includes(u.eval.grade)) return false;
+          if (fGrade === 'A' && u.eval.grade !== 'A') return false;
+          if (fGrade === 'BC' && !['B', 'C'].includes(u.eval.grade)) return false;
+          if (keyword) {
+            const hay = `${u.univ} ${u.univZh || ''} ${u.faculty} ${u.facultyZh || ''} ${u.scheduleLabel} ${u.scheduleLabelZh || ''} ${u.ratioNote} ${u.ratioNoteZh || ''}`.toLowerCase();
+            if (!hay.includes(keyword)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (sortBy === 'hensachi_asc') return a.sundaiA - b.sundaiA;
+          if (sortBy === 'diff_desc') return b.eval.diff - a.eval.diff;
+          if (sortBy === 'date_asc') return a.examDate.localeCompare(b.examDate) || (b.sundaiA - a.sundaiA);
+          return b.sundaiA - a.sundaiA;
+        });
+
+      document.getElementById('filtered-total-count').textContent = results.length;
+
+      const gridEl = document.getElementById('university-cards-grid');
+      const tbodyEl = document.getElementById('university-table-body');
+
+      if (results.length === 0) {
+        gridEl.innerHTML = `<div class="col-span-full py-12 text-center text-slate-400 text-sm bg-slate-50 rounded-xl border border-dashed border-slate-300">${t('emptyCard')}</div>`;
+        tbodyEl.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400">${t('emptyTable')}</td></tr>`;
+        return;
+      }
+
+      gridEl.innerHTML = results.map(u => {
+        const ev = u.eval;
+        const inWish = state.wishlist.includes(u.id);
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${getTypeBadge(u.type)}
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700">${getScheduleText(u)}</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold grade-badge-${ev.grade} shrink-0">
+                  ${ev.grade}${t('gradeWord')}（${ev.prob}）
+                </span>
+              </div>
+
+              <div class="mt-2.5">
+                <h3 class="text-base font-extrabold text-slate-900">${getUnivName(u)}</h3>
+                <div class="text-sm font-bold text-sundai-800 mt-0.5">${getFacultyName(u)}</div>
+              </div>
+
+              <div class="mt-3 grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-2.5 border border-slate-100 text-center">
+                <div>
+                  <div class="text-[10px] text-slate-500">${t('cardSundaiA')}</div>
+                  <div class="text-sm font-extrabold text-slate-800">${u.sundaiA.toFixed(1)}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-slate-500">${t('cardDiff')}</div>
+                  <div class="text-sm font-extrabold ${ev.diff >= 0 ? 'text-emerald-600' : 'text-amber-600'}">${ev.diffText}</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-slate-500">${t('cardKyoteA')}</div>
+                  <div class="text-sm font-extrabold text-slate-800">${u.kyoteA.toFixed(0)}%</div>
+                </div>
+              </div>
+
+              <p class="mt-2.5 text-xs text-slate-600 flex items-start gap-1.5">
+                <span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0 mt-1.5"></span>
+                <span>${getRatioText(u)}</span>
+              </p>
+            </div>
+
+            <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-[11px] text-slate-400">${t('examDatePrefix')}${u.examDate}</span>
+              <button onclick="toggleWishlistItem('${u.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${inWish ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-sundai-800 hover:bg-sundai-700 text-white'}">
+                ${inWish ? t('registeredBtn') : t('addWishBtn')}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      tbodyEl.innerHTML = results.map(u => {
+        const ev = u.eval;
+        const inWish = state.wishlist.includes(u.id);
+        return `
+          <tr class="hover:bg-blue-50/40 transition">
+            <td class="px-3.5 py-3">
+              <div class="font-bold text-slate-900">${getUnivName(u)}</div>
+              <div class="text-sundai-800 font-semibold">${getFacultyName(u)}</div>
+            </td>
+            <td class="px-3.5 py-3">
+              ${getTypeBadge(u.type)}
+              <div class="text-slate-500 mt-1">${getScheduleText(u)}</div>
+            </td>
+            <td class="px-3.5 py-3 text-center font-extrabold text-slate-800">${u.sundaiA.toFixed(1)}</td>
+            <td class="px-3.5 py-3 text-center font-semibold text-slate-600">${u.kyoteA.toFixed(0)}%</td>
+            <td class="px-3.5 py-3 text-center font-extrabold ${ev.diff >= 0 ? 'text-emerald-600' : 'text-amber-600'}">${ev.diffText}</td>
+            <td class="px-3.5 py-3 text-center">
+              <span class="px-2 py-0.5 rounded-md font-extrabold grade-badge-${ev.grade}">${ev.grade}（${ev.prob}）</span>
+            </td>
+            <td class="px-3.5 py-3 text-slate-600 max-w-xs">
+              <div>${getRatioText(u)}</div>
+              <div class="text-[11px] text-slate-400">${t('examDatePrefix')}${u.examDate}</div>
+            </td>
+            <td class="px-3.5 py-3 text-right">
+              <button onclick="toggleWishlistItem('${u.id}')" class="px-2.5 py-1 rounded-lg font-bold transition ${inWish ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-sundai-800 text-white hover:bg-sundai-700'}">
+                ${inWish ? t('tblRegistered') : t('tblAdd')}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /**
+     * My志望校リスト＆日程重複チェック
+     */
+    function toggleWishlistDrawer() {
+      const drawer = document.getElementById('wishlist-drawer');
+      const overlay = document.getElementById('wishlist-overlay');
+      const isClosed = drawer.classList.contains('translate-x-full');
+      if (isClosed) {
+        drawer.classList.remove('translate-x-full');
+        overlay.classList.remove('hidden');
+        renderWishlist();
+      } else {
+        drawer.classList.add('translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function toggleWishlistItem(id) {
+      const idx = state.wishlist.indexOf(id);
+      const item = UNIVERSITY_DB.find(u => u.id === id);
+      if (!item) return;
+      const label = `${getUnivName(item)} ${getFacultyName(item)}`;
+      if (idx === -1) {
+        state.wishlist.push(id);
+        showToast(t('toastAdded', label));
+      } else {
+        state.wishlist.splice(idx, 1);
+        showToast(t('toastRemoved', label));
+      }
+      saveUserState();
+      generateRecommendations();
+      renderUniversityList();
+      renderWishlist();
+    }
+
+    function addRecommendedBundleToWishlist() {
+      if (!state.currentRecommendedIds) return;
+      let added = 0;
+      state.currentRecommendedIds.forEach(id => {
+        if (!state.wishlist.includes(id)) {
+          state.wishlist.push(id);
+          added++;
+        }
+      });
+      if (added > 0) {
+        showToast(t('toastBundleAdded', added));
+      } else {
+        showToast(t('toastBundleExists'));
+      }
+      saveUserState();
+      generateRecommendations();
+      renderUniversityList();
+      renderWishlist();
+    }
+
+    function clearWishlist() {
+      state.wishlist = [];
+      saveUserState();
+      generateRecommendations();
+      renderUniversityList();
+      renderWishlist();
+      showToast(t('toastCleared'));
+    }
+
+    function renderWishlist() {
+      document.getElementById('wishlist-count-badge').textContent = state.wishlist.length;
+      const items = state.wishlist
+        .map(id => {
+          const u = UNIVERSITY_DB.find(x => x.id === id);
+          return u ? { ...u, eval: evaluateUniversity(u) } : null;
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.examDate.localeCompare(b.examDate));
+
+      const diagEl = document.getElementById('wishlist-diagnostics');
+      const containerEl = document.getElementById('wishlist-items-container');
+
+      if (items.length === 0) {
+        diagEl.innerHTML = `<div class="text-slate-500">${t('wishEmptyDiag')}</div>`;
+        containerEl.innerHTML = `<div class="py-12 text-center text-slate-400 text-xs">${t('wishEmptyList')}</div>`;
+        return;
+      }
+
+      const warnings = [];
+      const sep = '、';
+
+      const zenkiList = items.filter(i => i.schedule === 'zenki');
+      if (zenkiList.length > 1) {
+        const names = zenkiList.map(x => `${getUnivName(x)}・${getFacultyName(x)}`).join(sep);
+        warnings.push(t('warnZenki', zenkiList.length, names));
+      }
+
+      const dateMap = {};
+      items.filter(i => i.type !== 'national').forEach(i => {
+        if (!dateMap[i.examDate]) dateMap[i.examDate] = [];
+        dateMap[i.examDate].push(`${getUnivName(i)}（${getFacultyName(i)}）`);
+      });
+      Object.entries(dateMap).forEach(([dt, list]) => {
+        if (list.length > 1) {
+          warnings.push(t('warnDate', dt, list.join(' / ')));
+        }
+      });
+
+      const hasSafe = items.some(i => i.eval.grade === 'A');
+      if (!hasSafe) {
+        warnings.push(t('warnNoSafe'));
+      }
+
+      if (warnings.length === 0) {
+        diagEl.innerHTML = `<div class="text-emerald-700 font-semibold">${t('wishOk')}</div>`;
+      } else {
+        diagEl.innerHTML = warnings.map(w => `<div class="text-amber-900 bg-amber-50 border border-amber-200 rounded-lg p-2.5 leading-relaxed">${w}</div>`).join('');
+      }
+
+      containerEl.innerHTML = items.map(u => {
+        const ev = u.eval;
+        return `
+          <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2 shadow-2xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${u.examDate}</span>
+                <span class="text-xs font-extrabold text-slate-900 truncate">${getUnivName(u)}</span>
+                <span class="text-[11px] font-bold px-1.5 py-0.2 rounded grade-badge-${ev.grade}">${ev.grade}（${ev.diffText}）</span>
+              </div>
+              <div class="text-xs font-semibold text-sundai-800 truncate mt-0.5">${getFacultyName(u)}</div>
+              <div class="text-[11px] text-slate-400">${getScheduleText(u)}・${t('aEstPrefix')}${u.sundaiA.toFixed(1)}</div>
+            </div>
+            <button onclick="toggleWishlistItem('${u.id}')" aria-label="削除" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyWishlistSummary() {
+      const items = state.wishlist
+        .map(id => {
+          const u = UNIVERSITY_DB.find(x => x.id === id);
+          return u ? { ...u, eval: evaluateUniversity(u) } : null;
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.examDate.localeCompare(b.examDate));
+
+      if (items.length === 0) {
+        showToast(t('toastCopyEmpty'));
+        return;
+      }
+
+      const courseText = state.track === 'science' ? t('btnSci') : t('btnHum');
+      const lines = state.lang === 'zh'
+        ? [
+            `【我的志愿清单（骏台模考・共通测试参考）】`,
+            `赛道：${courseText} ｜ 折算骏台偏差值：${state.effectiveHensachi.toFixed(1)}（折算共测约 ${state.effectiveKyoteRate.toFixed(1)}%）`,
+            `----------------------------------------`,
+            ...items.map((u, idx) => `${idx + 1}. [参考${u.examDate}] ${getUnivName(u)} ${getFacultyName(u)}（${getScheduleText(u)}）→ ${u.eval.grade}判定（差值 ${u.eval.diffText} / A线 ${u.sundaiA.toFixed(1)}）`)
+          ]
+        : [
+            `【My志望校リスト（駿台模試・共通テスト判定目安）】`,
+            `コース：${courseText} ｜ 換算駿台偏差値：${state.effectiveHensachi.toFixed(1)}（共テ換算 約${state.effectiveKyoteRate.toFixed(1)}%）`,
+            `----------------------------------------`,
+            ...items.map((u, idx) => `${idx + 1}. [${u.examDate}目安] ${getUnivName(u)} ${getFacultyName(u)}（${getScheduleText(u)}）→ ${u.eval.grade}判定（差 ${u.eval.diffText} / A目安 ${u.sundaiA.toFixed(1)}）`)
+          ];
+
+      const textarea = document.createElement('textarea');
+      textarea.value = lines.join('\n');
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast(t('toastCopied'));
+    }
+
+    function loadSampleProfile() {
+      const p = SAMPLE_PROFILES[state.sampleIdx % SAMPLE_PROFILES.length];
+      state.sampleIdx++;
+
+      setTrack(p.track);
+      switchInputMode(p.mode);
+      document.getElementById('hensachi-submode').value = 'direct';
+      toggleHensachiSubmode();
+
+      document.getElementById('input-direct-hensachi').value = p.hensachi.toFixed(1);
+      document.getElementById('slider-direct-hensachi').value = p.hensachi;
+
+      const [jpn, eng, math, sci, soc, info] = p.kyote;
+      document.getElementById('kt-jpn').value = jpn;
+      document.getElementById('kt-eng').value = eng;
+      document.getElementById('kt-math').value = math;
+      document.getElementById('kt-sci').value = sci;
+      document.getElementById('kt-soc').value = soc;
+      document.getElementById('kt-info').value = info;
+
+      recalculateAll();
+      const sampleLabel = state.lang === 'zh' ? p.nameZh : p.name;
+      showToast(t('toastSample', sampleLabel));
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'bg-slate-900/95 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 transition-opacity duration-300';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    }
+
+    window.onload = async function () {
+      initPWAAssets();
+      restoreUserState();
+      applyLanguageUI();
+      setTrack(state.track);
+      switchInputMode(state.inputMode);
+      toggleHensachiSubmode();
+      // 起動時にネットワーク上の最新 data.json（または指定URL）を自動確認
+      await fetchRemoteDatabase(undefined, true);
+    };
+  </script>
+</body>
+</html>
